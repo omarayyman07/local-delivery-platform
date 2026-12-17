@@ -26,6 +26,8 @@ How it works:
 - Pages use Post/Redirect/Get.
 
 The design is a dark "Cairo by night" theme built with ShaderGradient, Lenis and GSAP.
+<img width="1914" height="979" alt="image" src="https://github.com/user-attachments/assets/9b893733-bb27-45f6-a78f-9b06aab35cd6" />
+<img width="1910" height="971" alt="image" src="https://github.com/user-attachments/assets/74c97583-d56e-44de-a2e4-1b79d898eb56" />
 
 Setup, demo accounts, and a map of which page calls which database object are in [`website/README.md`](website/README.md).
 

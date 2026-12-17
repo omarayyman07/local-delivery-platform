@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14213D">
+  <title><%= typeof title !== 'undefined' && title ? title + ' — ' : '' %>Local Delivery</title>
+  <link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/lenis.css?v=<%= v %>">
+  <link rel="stylesheet" href="/css/style.css?v=<%= v %>">
+</head>
+<body class="<%= user ? 'app role-' + user.role : 'public' + (typeof plainTop !== 'undefined' && plainTop ? ' public-plain' : '') %>">
+<% var roleName = user ? (user.role === 'admin' ? user.adminRole : user.role.charAt(0).toUpperCase() + user.role.slice(1)) : ''; %>
+<div class="toasts" aria-live="polite">
+  <% if (flash) { %>
+    <div class="flash flash-<%= flash.type %>" role="<%= flash.type === 'error' ? 'alert' : 'status' %>">
+      <%- icon(flash.type === 'success' ? 'check' : flash.type === 'error' ? 'alert' : 'clock') %>
+      <div><%= flash.text %></div>
+      <button class="close" type="button" aria-label="Dismiss message" data-dismiss>×</button>
+    </div>
+  <% } %>
+</div>
+<% if (user) { %>
+  <div class="ambient" data-gradient="ambient" aria-hidden="true"></div>
+  <aside class="rail" id="rail">
+    <a class="wordmark" href="/<%= user.role %>"><span><b>Local Delivery</b><span><%= roleName %> desk</span></span></a>
+    <nav class="nav" aria-label="Main menu">
+      <% menu.forEach(function (it) { %>
+        <% if (it.section) { %>
+          <div class="nav-section"><%= it.section %></div>
+        <% } else { %>
+          <a href="<%= it.href %>" class="<%= activeHref === it.href ? 'active' : '' %>" <%- activeHref === it.href ? 'aria-current="page"' : '' %>><%- icon(it.icon) %><span><%= it.label %></span></a>
+        <% } %>
+      <% }) %>
+      <div class="nav-section">Account</div>
+      <a href="/account" class="<%= path === '/account' ? 'active' : '' %>"><%- icon('key') %><span>Change password</span></a>
+    </nav>
+    <div class="rail-user">
+      <div class="avatar" aria-hidden="true"><%= fmt.initials(user.name) %></div>
+      <div class="who"><b><%= user.name %></b><span><%= user.role === 'admin' ? roleName + (user.zoneName ? ', ' + user.zoneName : '') : '@' + user.username %></span></div>
+      <form method="post" action="/logout"><button class="btn sm" type="submit"><%- icon('logout', 15) %> Log out</button></form>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="mobile-bar">
+      <a class="wordmark" href="/<%= user.role %>"><b>Local Delivery</b></a>
+      <button class="btn sm" type="button" data-toggle-nav aria-controls="rail" aria-label="Open the menu">Menu</button>
+    </div>
+    <main class="content" id="content">
+<% } else { %>
+  <header class="public-top">
+    <a class="wordmark" href="/"><span><b>Local Delivery</b><span>Cairo, zone by zone</span></span></a>
+    <% if (typeof publicNav === 'undefined' || publicNav) { %>
+      <nav aria-label="Accounts"><a href="/login/customer">Order food</a><a href="/login/partner">Partners</a><a href="/login/rider">Riders</a><a href="/login/admin">Admins</a></nav>
+    <% } %>
+  </header>
+  <main>
+<% } %>

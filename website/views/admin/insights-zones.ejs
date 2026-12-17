@@ -1,0 +1,50 @@
+<%- include('../partials/top') %>
+<%
+  var maxOrders = Math.max.apply(null, table.map(function (z) { return z.orders; }).concat([0]));
+  var maxComm = Math.max.apply(null, table.map(function (z) { return z.commission; }).concat([0]));
+  var speeds = table.filter(function (z) { return z.speed !== null; }).map(function (z) { return Number(z.speed); });
+  var maxSpeed = Math.max.apply(null, speeds.concat([0]));
+%>
+<div class="page-head"><div><div class="crumb">Insights</div><h1>Which zone is strongest, and which needs help?</h1><p>Businesses, orders, delivery speed and commission per zone, from <%= fmt.date(new Date(range.from)) %> to <%= fmt.date(new Date(range.to)) %>.</p></div></div>
+<div class="card mb"><%- include('../partials/range', { range: range }) %></div>
+
+<div class="grid grid-2 mb">
+  <div class="notice good"><%- icon('trend', 22) %><div><b>Strongest zone: <%= strongest ? strongest.zone_name : '—' %></b>
+    <% if (strongest) { %><%= strongest.orders %> orders and <%= fmt.money(strongest.commission) %> commission in this period, with <%= strongest.businesses %> active business<%= strongest.businesses === 1 ? '' : 'es' %>.<% } else { %>No orders in this period. Try a wider date range.<% } %></div></div>
+  <div class="notice warn"><%- icon('alert', 22) %><div><b>Needs help: <%= weak ? weak.zone_name : '—' %></b>
+    <% if (weak) { %><%= weak.orders %> order<%= weak.orders === 1 ? '' : 's' %> in this period<%= weak.businesses === 0 ? ' and no active businesses' : ', ' + weak.businesses + ' active business' + (weak.businesses === 1 ? '' : 'es') %><%= weak.speed !== null ? ', average delivery ' + fmt.minutes(weak.speed) : '' %>. Bring in more businesses or riders here.<% } else { %>Every zone is doing about the same.<% } %></div></div>
+</div>
+
+<div class="card flush">
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Zone</th><th class="num">Active businesses</th><th class="num">Orders</th><th class="num">Avg order</th><th class="num">Commission</th><th class="num">Deliveries (all time)</th><th class="num">Avg delivery time</th></tr></thead>
+      <tbody>
+        <% table.forEach(function (z) { %>
+          <tr>
+            <td><b><%= z.zone_name %></b><% if (strongest && z.zone_id === strongest.zone_id) { %> <span class="badge b-ok plain">strongest</span><% } %><% if (weak && z.zone_id === weak.zone_id) { %> <span class="badge b-warn plain">needs help</span><% } %></td>
+            <td class="num"><%= z.businesses %></td>
+            <td class="num"><%= z.orders %></td>
+            <td class="num"><%= z.orders ? fmt.money(z.avg_order) : '—' %></td>
+            <td class="num"><b><%= fmt.money(z.commission) %></b></td>
+            <td class="num"><%= z.deliveries %></td>
+            <td class="num"><%= z.speed === null ? '—' : fmt.minutes(z.speed) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="grid grid-3 mt">
+  <div class="card"><h3 class="mb">Orders</h3><div class="bars">
+    <% table.forEach(function (z) { %><div class="bar-row"><span class="name"><%= z.zone_name %></span><div class="bar"><span style="width:<%= fmt.pct(z.orders, maxOrders) %>%"></span></div><span class="val"><%= z.orders %></span></div><% }) %>
+  </div></div>
+  <div class="card"><h3 class="mb">Platform commission</h3><div class="bars">
+    <% table.forEach(function (z) { %><div class="bar-row"><span class="name"><%= z.zone_name %></span><div class="bar ok"><span style="width:<%= fmt.pct(z.commission, maxComm) %>%"></span></div><span class="val"><%= fmt.num(z.commission, 2) %></span></div><% }) %>
+  </div></div>
+  <div class="card"><h3 class="mb">Average delivery time <span class="muted small">(shorter is better)</span></h3><div class="bars">
+    <% table.forEach(function (z) { %><div class="bar-row"><span class="name"><%= z.zone_name %></span><div class="bar bad"><span style="width:<%= z.speed === null ? 0 : fmt.pct(z.speed, maxSpeed) %>%"></span></div><span class="val"><%= z.speed === null ? '—' : fmt.minutes(z.speed) %></span></div><% }) %>
+  </div></div>
+</div>
+<%- include('../partials/bottom') %>

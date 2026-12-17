@@ -1,0 +1,61 @@
+<%- include('../partials/top') %>
+<div class="page-head"><div><h1>Favorites</h1><p>The products and businesses you saved, and new products we think you will like.</p></div></div>
+<div class="grid grid-2">
+  <div class="card" style="padding:22px 26px">
+    <div class="card-head"><div><h2>Saved products</h2><p>Save more with the heart on a business page.</p></div><span class="muted small"><%= products.length %> saved</span></div>
+    <% if (!products.length) { %><div class="empty"><%- icon('heart', 36) %><b>No saved products yet</b>Open a business and save the dishes you love.</div><% } %>
+    <div class="menu-list single">
+      <% products.forEach(function (p) { %>
+        <div class="menu-item">
+          <div class="menu-line"><span class="name"><%= p.product_name %></span><span class="leader" aria-hidden="true"></span><span class="price" style="font-size:15px;font-family:var(--text);font-weight:600"><%- p.is_orderable ? fmt.badge('Active', 'Can order') : fmt.badge('Off', 'Not available') %></span></div>
+          <p class="from"><%= p.business_name %></p>
+          <form method="post" action="/customer/favorites/toggle" class="menu-actions">
+            <input type="hidden" name="item_id" value="<%= p.product_id %>"><input type="hidden" name="item_type" value="Product"><input type="hidden" name="name" value="<%= p.product_name %>"><input type="hidden" name="back" value="/customer/favorites">
+            <button class="btn ghost sm" type="submit">Remove from favorites</button>
+          </form>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+  <div class="card" style="padding:22px 26px">
+    <div class="card-head"><div><h2>Saved businesses</h2><p>Open one to see its menu.</p></div><span class="muted small"><%= businesses.length %> saved</span></div>
+    <% if (!businesses.length) { %><div class="empty"><%- icon('store', 36) %><b>No saved businesses yet</b>Use “Save to favorites” on a business page.</div><% } %>
+    <div class="listing" style="border-top:0">
+      <% businesses.forEach(function (b) { %>
+        <div class="listing-item">
+          <span class="monogram" aria-hidden="true"><%= fmt.initials(b.business_name) %></span>
+          <span>
+            <h3><% if (b.status === 'Active') { %><a href="/customer/business/<%= b.business_id %>" style="color:inherit;text-decoration:none"><%= b.business_name %></a><% } else { %><%= b.business_name %><% } %></h3>
+            <span class="facts"><span><%= b.zone_name %></span><span><%- fmt.badge(b.status) %></span></span>
+          </span>
+          <form method="post" action="/customer/favorites/toggle" class="side">
+            <input type="hidden" name="item_id" value="<%= b.business_id %>"><input type="hidden" name="item_type" value="Business"><input type="hidden" name="name" value="<%= b.business_name %>"><input type="hidden" name="back" value="/customer/favorites">
+            <button class="btn ghost sm" type="submit">Remove</button>
+          </form>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+<div class="card mt" style="padding:8px 30px 24px">
+  <section class="menu-section">
+    <h2>Recommended for you</h2>
+    <p class="muted small" style="margin:8px 0 0">Products you have never ordered, from the categories you order most, near your active address.</p>
+    <% if (!recommended.length) { %>
+      <div class="empty"><%- icon('star', 36) %><b>No recommendations yet</b>Order something first and we will suggest similar products.</div>
+    <% } %>
+    <div class="menu-list">
+      <% recommended.forEach(function (p) { %>
+        <div class="menu-item">
+          <div class="menu-line"><span class="name"><%= p.product_name %></span><span class="leader" aria-hidden="true"></span><span class="price"><%= fmt.money(p.final_price) %></span></div>
+          <p class="from"><%= p.business_name %>, <%= p.category.toLowerCase() %></p>
+          <form method="post" action="/customer/favorites/toggle" class="inline">
+            <input type="hidden" name="item_id" value="<%= p.product_id %>"><input type="hidden" name="item_type" value="Product"><input type="hidden" name="name" value="<%= p.product_name %>"><input type="hidden" name="back" value="/customer/favorites">
+            <button class="fav small" type="submit" style="display:inline-flex;gap:6px;align-items:center;font:inherit;font-size:13px;margin-top:6px" aria-label="Save <%= p.product_name %> to favorites"><%- icon('heart', 17) %><span style="color:var(--ink-2)">Save</span></button>
+          </form>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+</div>
+<%- include('../partials/bottom') %>

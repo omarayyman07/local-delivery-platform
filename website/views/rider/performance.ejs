@@ -1,0 +1,47 @@
+<%- include('../partials/top') %>
+<%
+  var r = ratings || { avg_rating: null, ratings_count: 0, five_star: 0, four_star: 0, three_star: 0, two_star: 0, one_star: 0 };
+  var e = earnings || { completed_deliveries: 0, total_delivery_fees: 0, total_earnings: 0 };
+  var dist = [[5, r.five_star], [4, r.four_star], [3, r.three_star], [2, r.two_star], [1, r.one_star]];
+  var maxStar = Math.max.apply(null, dist.map(function (d) { return d[1]; }).concat([0]));
+  var faster = myAvg !== null && zoneAvg !== null ? Number(zoneAvg) - myAvg : null;
+%>
+<div class="page-head"><div><h1>My performance</h1><p>How much did I earn, how fast am I, and how do customers rate me?</p></div></div>
+<div class="card mb"><%- include('../partials/range', { range: range }) %></div>
+<div class="grid grid-4 mb">
+  <div class="kpi good"><div class="kpi-ic"><%- icon('coins') %></div><div class="label">I earned</div><div class="value"><%= fmt.money(e.total_earnings) %></div><div class="hint">80% of <%= fmt.money(e.total_delivery_fees) %> in fees</div></div>
+  <div class="kpi"><div class="kpi-ic"><%- icon('check') %></div><div class="label">Completed deliveries</div><div class="value"><%= e.completed_deliveries %></div><div class="hint">in this period</div></div>
+  <div class="kpi"><div class="kpi-ic"><%- icon('clock') %></div><div class="label">My average speed</div><div class="value"><%= myAvg === null ? '—' : fmt.minutes(myAvg) %></div>
+    <div class="hint"><%= faster === null ? 'pickup to door' : faster >= 0 ? fmt.minutes(faster) + ' faster than ' + profile.zone_name + ' average' : fmt.minutes(-faster) + ' slower than ' + profile.zone_name + ' average' %></div></div>
+  <div class="kpi"><div class="kpi-ic"><%- icon('star') %></div><div class="label">My rating</div><div class="value"><%= fmt.rating(r.avg_rating) %></div><div class="hint"><span class="stars"><%= fmt.stars(r.avg_rating) %></span> · <%= r.ratings_count %> rating<%= r.ratings_count === 1 ? '' : 's' %></div></div>
+</div>
+<div class="grid grid-3">
+  <div class="card">
+    <div class="card-head"><div><h2>How customers rate me</h2><p>All time.</p></div></div>
+    <% if (!r.ratings_count) { %><div class="empty"><%- icon('star', 36) %><b>No ratings yet</b></div><% } else { %>
+      <div class="bars star-dist">
+        <% dist.forEach(function (d) { %><div class="bar-row"><span class="stars"><%= d[0] %> ★</span><div class="bar"><span style="width:<%= fmt.pct(d[1], maxStar) %>%;background:#f59e0b"></span></div><span class="val"><%= d[1] %></span></div><% }) %>
+      </div>
+    <% } %>
+  </div>
+  <div class="card span-2 flush">
+    <div class="card-head"><div><h2>Delivery history</h2><p>Finished deliveries assigned in the period.</p></div></div>
+    <% if (!history.length) { %>
+      <div class="empty"><%- icon('bike', 40) %><b>No finished deliveries in this period</b>Try a wider date range.</div>
+    <% } else { %>
+    <div class="table-wrap mt-s">
+      <table class="table">
+        <thead><tr><th>Delivery</th><th>Business</th><th>Status</th><th>Assigned</th><th>Delivered</th><th class="num">Time</th></tr></thead>
+        <tbody>
+          <% history.forEach(function (h) { %>
+            <tr><td class="row-title"><b>#<%= h.delivery_id %></b><span>order #<%= h.order_id %></span></td><td><%= h.business_name %></td><td><%- fmt.badge(h.status) %></td>
+              <td class="small nowrap"><%= fmt.dateTime(h.assigned_at) %></td><td class="small nowrap"><%= h.delivered_at ? fmt.dateTime(h.delivered_at) : '—' %></td>
+              <td class="num"><%= h.tracking_time === null ? '—' : fmt.minutes(h.tracking_time) %></td></tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

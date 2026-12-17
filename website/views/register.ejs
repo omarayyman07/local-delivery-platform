@@ -1,0 +1,41 @@
+<% locals.gradient = true; locals.publicNav = false; %>
+<%- include('partials/top') %>
+<div class="signin" data-gradient="auth">
+  <div class="signin-card wide">
+      <h1 data-split>Create a <%= role.label.toLowerCase() %> account</h1>
+      <p class="sub" data-after-split>It takes a minute. Fields marked <span class="opt">(optional)</span> can be left empty. Already registered? <a href="/login/<%= roleKey %>">Log in</a>.</p>
+      <form method="post" action="/register/<%= roleKey %>" data-after-split>
+        <div class="form-grid three">
+          <div class="field"><label for="first_name">First name</label><input id="first_name" name="first_name" required maxlength="30" autocomplete="given-name" value="<%= old('first_name') %>"></div>
+          <div class="field"><label for="middle_name">Middle name <span class="opt">(optional)</span></label><input id="middle_name" name="middle_name" maxlength="30" autocomplete="additional-name" value="<%= old('middle_name') %>"></div>
+          <div class="field"><label for="last_name">Last name</label><input id="last_name" name="last_name" required maxlength="30" autocomplete="family-name" value="<%= old('last_name') %>"></div>
+        </div>
+        <div class="form-grid mt-s">
+          <div class="field"><label for="username">Username</label><input id="username" name="username" required maxlength="30" autocomplete="username" value="<%= old('username') %>"></div>
+          <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required maxlength="100" autocomplete="email" value="<%= old('email') %>" placeholder="name@mail.com"></div>
+          <div class="field"><label for="password">Password</label><div class="pw"><input id="password" name="password" type="password" required maxlength="30" autocomplete="new-password"><button class="pw-toggle" type="button" data-pw aria-controls="password">Show</button></div></div>
+          <div class="field"><label for="password_repeat">Repeat the password</label><input id="password_repeat" name="password_repeat" type="password" required maxlength="30" autocomplete="new-password"></div>
+          <div class="field"><label for="phone">Mobile number</label><input id="phone" name="phone" inputmode="numeric" required pattern="\d{11}" data-digits="11" autocomplete="tel" value="<%= old('phone') %>" placeholder="01012345678"><span class="help">11 digits</span></div>
+          <div class="field"><label for="dob">Date of birth <span class="opt">(optional)</span></label><input id="dob" name="dob" type="date" max="<%= fmt.today() %>" value="<%= old('dob') %>"></div>
+        </div>
+        <% if (roleKey === 'rider') { %>
+          <h2 class="mt">Your vehicle and zone</h2>
+          <div class="form-grid mt-s">
+            <div class="field"><label for="vehicle_type">Vehicle type</label>
+              <select id="vehicle_type" name="vehicle_type" required>
+                <% ['Motorcycle', 'Bicycle', 'Scooter', 'Car'].forEach(function (v) { %><option <%= old('vehicle_type') === v ? 'selected' : '' %>><%= v %></option><% }) %>
+              </select></div>
+            <div class="field"><label for="zone_id">Zone you deliver in</label>
+              <select id="zone_id" name="zone_id" required>
+                <option value="">Choose a zone…</option>
+                <% zones.forEach(function (z) { %><option value="<%= z.zone_id %>" <%= String(old('zone_id')) === String(z.zone_id) ? 'selected' : '' %>><%= z.zone_name %></option><% }) %>
+              </select></div>
+            <div class="field"><label for="plate_no">Plate number</label><input id="plate_no" name="plate_no" required maxlength="15" value="<%= old('plate_no') %>"></div>
+            <div class="field"><label for="license_no">License number</label><input id="license_no" name="license_no" required maxlength="20" value="<%= old('license_no') %>"></div>
+          </div>
+        <% } %>
+        <button class="btn block lg mt" type="submit">Create my account</button>
+      </form>
+  </div>
+</div>
+<%- include('partials/bottom') %>

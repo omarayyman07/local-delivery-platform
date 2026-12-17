@@ -1,0 +1,51 @@
+<% locals.gradient = true; %>
+<%- include('../partials/top') %>
+<% var cartCount = cartItems.reduce(function (s, i) { return s + i.quantity; }, 0); %>
+<section class="dusk" data-gradient="band">
+  <h1 data-split>Hungry, <%= profile.customer_name.split(' ')[0] %>?</h1>
+  <p data-after-split><% if (profile.active_address) { %>Delivering to <b><%= profile.active_address %></b> in <%= profile.active_zone %>.<% } else { %>Add an address so we know where to deliver.<% } %></p>
+  <div class="btn-row" data-after-split><a class="btn" href="/customer/browse"><%- icon('search', 16) %> Browse businesses</a><a class="btn ghost" href="/customer/cart"><%- icon('cart', 16) %> Cart<% if (cartCount) { %> <span class="badge plain"><%= cartCount %> item<%= cartCount === 1 ? '' : 's' %></span><% } %></a></div>
+</section>
+
+<% if (profile.account_status === 'Blacklisted') { %>
+  <div class="notice bad mb"><%- icon('alert', 22) %><div><b>Your account is blacklisted</b>You cannot create carts or check out. Contact support to resolve this.</div></div>
+<% } else if (!profile.active_address) { %>
+  <div class="notice warn mb"><%- icon('pin', 22) %><div><b>No active address</b><a href="/customer/addresses">Add your address</a> to see the businesses that deliver to you.</div></div>
+<% } %>
+
+<div class="grid grid-3 mb">
+  <div class="kpi"><div class="kpi-ic"><%- icon('coins') %></div><div class="label">Wallet balance</div><div class="value"><%= fmt.money(profile.wallet_balance) %></div><div class="hint">refunds land here; pay with Wallet at checkout</div></div>
+  <div class="kpi"><div class="kpi-ic"><%- icon('pin') %></div><div class="label">Active address</div><div class="value" style="font-size:18px"><%= profile.active_address || '—' %></div><div class="hint"><%= profile.active_zone ? profile.active_zone + ' · ' : '' %><a href="/customer/addresses">change</a></div></div>
+  <div class="kpi"><div class="kpi-ic"><%- icon('ticket') %></div><div class="label">My vouchers</div><div class="value"><%= vouchers.length %></div><div class="hint"><%= vouchers.length ? vouchers.map(function (v) { return v.promo_code; }).join(', ') : 'none right now' %></div></div>
+</div>
+
+<% if (orders.length) { %>
+  <div class="card mb">
+    <div class="card-head"><div><h2>On the way</h2><p>Your orders that are not delivered yet.</p></div><a class="small" href="/customer/orders">All orders</a></div>
+    <% orders.forEach(function (o) { %>
+      <a class="part" href="/customer/orders?open=<%= o.order_id %>#order-<%= o.order_id %>" style="display:block;color:inherit;text-decoration:none">
+        <div class="part-head"><b>Order #<%= o.order_id %></b><%- fmt.badge(o.status) %></div>
+        <div class="meta"><span><%= fmt.dateTime(o.order_date) %></span><span><b><%= fmt.money(o.total_amount) %></b> · <%= o.payment_method %></span><span><%= o.number_of_suborders %> part<%= o.number_of_suborders === 1 ? '' : 's' %></span></div>
+      </a>
+    <% }) %>
+  </div>
+<% } %>
+
+<div class="card" style="padding:8px 30px 24px">
+  <section class="menu-section">
+    <h2>Recommended for you</h2>
+    <p class="muted small" style="margin:8px 0 0">New products from the categories you order most, near your active address. <a href="/customer/favorites">See your favorites</a>.</p>
+    <% if (!recommended.length) { %>
+      <div class="empty"><%- icon('star', 36) %><b>No recommendations yet</b>Place an order and we will suggest new products from the same categories.</div>
+    <% } %>
+    <div class="menu-list">
+      <% recommended.forEach(function (p) { %>
+        <div class="menu-item">
+          <div class="menu-line"><span class="name"><%= p.product_name %></span><span class="leader" aria-hidden="true"></span><span class="price"><%= fmt.money(p.final_price) %></span></div>
+          <p class="from"><%= p.business_name %>, <%= p.category.toLowerCase() %></p>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+</div>
+<%- include('../partials/bottom') %>

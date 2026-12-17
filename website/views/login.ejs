@@ -1,0 +1,36 @@
+<% locals.gradient = true; locals.publicNav = false; %>
+<%- include('partials/top') %>
+<%
+  var copy = {
+    customer: ['Log in to order', 'Your cart, your addresses and every order on its way.'],
+    partner: ['Log in to your shop', 'Products, discounts, and what customers think of you.'],
+    rider: ['Log in to deliver', 'Your deliveries, your earnings and your ratings.'],
+    admin: ['Admin login', 'Admin accounts are created by a Super Admin.']
+  };
+  var tabs = [['customer', 'Customer'], ['partner', 'Partner'], ['rider', 'Rider'], ['admin', 'Admin']];
+%>
+<div class="signin" data-gradient="auth">
+  <div class="signin-card">
+    <nav class="pills signin-roles" aria-label="Account type">
+      <% tabs.forEach(function (t) { %><a class="pill <%= t[0] === roleKey ? 'on' : '' %>" href="/login/<%= t[0] %>" <%- t[0] === roleKey ? 'aria-current="page"' : '' %>><%= t[1] %></a><% }) %>
+    </nav>
+    <h1 data-split><%= copy[roleKey][0] %></h1>
+    <p class="sub" data-after-split><%= copy[roleKey][1] %></p>
+    <form method="post" action="/login/<%= roleKey %>" data-after-split>
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" required maxlength="30" value="<%= old('username') %>" autofocus>
+      </div>
+      <div class="field mt-s">
+        <label for="password">Password</label>
+        <div class="pw"><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="30"><button class="pw-toggle" type="button" data-pw aria-controls="password">Show</button></div>
+      </div>
+      <button class="btn block lg mt" type="submit">Log in</button>
+    </form>
+    <p class="signin-foot" data-after-split>
+      <span><% if (role.register) { %>New here? <a href="/register/<%= roleKey %>">Create a <%= role.label.toLowerCase() %> account</a><% } else { %>Need access? Ask a Super Admin.<% } %></span>
+      <a class="back" href="/">Back to the start page</a>
+    </p>
+  </div>
+</div>
+<%- include('partials/bottom') %>

@@ -1,0 +1,31 @@
+<%
+  // Values: what the user typed after an error, else the rejected business (re-register), else empty.
+  var src = biz || {};
+  function v(name, fallback) { return old(name, fallback === undefined || fallback === null ? '' : fallback); }
+  var type = v('business_type', src.business_type || 'Restaurant');
+%>
+<form method="post" action="/partner/business">
+  <div class="form-grid">
+    <div class="field"><label for="r_name">Business name</label><input id="r_name" name="name" required maxlength="100" value="<%= v('name', src.business_name) %>"></div>
+    <div class="field"><label for="r_zone">Zone</label>
+      <select id="r_zone" name="zone_id" required>
+        <option value="">Choose a zone…</option>
+        <% zones.forEach(function (z) { %><option value="<%= z.zone_id %>" <%= String(v('zone_id', src.zone_id)) === String(z.zone_id) ? 'selected' : '' %>><%= z.zone_name %></option><% }) %>
+      </select></div>
+    <div class="field full"><label for="r_desc">Description <span class="opt">(optional)</span></label><textarea id="r_desc" name="description" maxlength="255" placeholder="What do you sell?"><%= v('description', src.description) %></textarea></div>
+    <div class="field"><label for="r_open">Opens at</label><input id="r_open" name="opening_hour" type="time" required value="<%= v('opening_hour', src.opening_hour ? fmt.time(src.opening_hour) : '09:00') %>"></div>
+    <div class="field"><label for="r_close">Closes at</label><input id="r_close" name="closing_hour" type="time" required value="<%= v('closing_hour', src.closing_hour ? fmt.time(src.closing_hour) : '23:00') %>"><span class="help">Same as the opening hour means open 24 hours.</span></div>
+    <div class="field"><label for="r_eta">Expected delivery time (minutes)</label><input id="r_eta" name="expected_delivery_time" type="number" min="1" step="1" required value="<%= v('expected_delivery_time', src.expected_delivery_time || 30) %>"></div>
+    <div class="field"><label for="r_phone">Business phone <span class="opt">(optional)</span></label><input id="r_phone" name="phone" inputmode="numeric" pattern="\d{11}" data-digits="11" value="<%= v('phone') %>" placeholder="11 digits"></div>
+    <div class="field full"><label for="r_web">Website <span class="opt">(optional)</span></label><input id="r_web" name="link_website" maxlength="255" value="<%= v('link_website', src.link_website) %>" placeholder="www.example.com"></div>
+    <div class="field full"><label>Type of business</label>
+      <div class="choice">
+        <label><input type="radio" name="business_type" value="Restaurant" <%= type === 'Restaurant' ? 'checked' : '' %>> <span>Restaurant<small>Food and drinks</small></span></label>
+        <label><input type="radio" name="business_type" value="Pharmacy" <%= type === 'Pharmacy' ? 'checked' : '' %>> <span>Pharmacy<small>Medicine and care</small></span></label>
+      </div></div>
+    <div class="field" data-show-when="business_type=Restaurant"><label for="r_cuisine">Cuisine type</label><input id="r_cuisine" name="cuisine_type" required maxlength="50" value="<%= v('cuisine_type', src.cuisine_type) %>" placeholder="Egyptian, Italian…"></div>
+    <div class="field" data-show-when="business_type=Restaurant"><label for="r_food">Food category</label><input id="r_food" name="food_category" required maxlength="50" value="<%= v('food_category', src.food_category) %>" placeholder="Street food, Pizza…"></div>
+    <div class="field full" data-show-when="business_type=Pharmacy"><label for="r_ph">Pharmacy type</label><input id="r_ph" name="pharmacy_type" required maxlength="50" value="<%= v('pharmacy_type', src.pharmacy_type) %>" placeholder="Community, 24-hour…"></div>
+  </div>
+  <div class="form-actions"><button class="btn" type="submit"><%- icon('store', 16) %> <%= biz ? 'Send for approval again' : 'Register my business' %></button></div>
+</form>

@@ -1,0 +1,46 @@
+<%- include('../partials/top') %>
+<div class="page-head"><div><h1>Browse businesses</h1><p>Search by name, or pick a product category to see who sells it near <b><%= profile.active_address || 'your address' %></b>.</p></div></div>
+
+<div class="card mb">
+  <form method="get" class="filters">
+    <div class="field" style="flex:1;min-width:240px"><label for="q">Search by business name</label><input id="q" name="q" value="<%= q %>" maxlength="100" placeholder="e.g. Pizza, Pharmacy, Koshary"></div>
+    <button class="btn" type="submit"><%- icon('search', 16) %> Search</button>
+  </form>
+  <div class="field mt"><label>Or browse by product category</label>
+    <div class="pills">
+      <% categories.forEach(function (c) { %><a class="pill <%= category === c.category && mode === 'category' ? 'on' : '' %>" href="?category=<%= encodeURIComponent(c.category) %>"><%= c.category %></a><% }) %>
+    </div>
+  </div>
+</div>
+
+<% if (!profile.active_address_id) { %>
+  <div class="notice warn mb"><%- icon('pin', 22) %><div><b>Add an address first</b>We show businesses that serve your active address. <a href="/customer/addresses">Add one now</a>.</div></div>
+<% } %>
+
+<% if (mode) { %>
+  <div class="card-head"><h2><%= mode === 'search' ? 'Results for “' + q + '”' : category + ' near you' %></h2><span class="muted small"><%= results.length %> business<%= results.length === 1 ? '' : 'es' %></span></div>
+  <% if (!results.length) { %>
+    <div class="card"><div class="empty"><%- icon('search', 40) %><b>Nothing found</b><%= mode === 'search' ? 'No active business in your zone matches this name. Try a shorter word or browse by category.' : 'No business near you sells this category right now.' %></div></div>
+  <% } else { %>
+    <div class="card" style="padding:6px 26px 10px"><div class="listing" style="border-top:0">
+      <% results.forEach(function (r) { var d = r.details || {}; %>
+        <a class="listing-item" href="/customer/business/<%= r.business_id %>">
+          <span class="monogram" aria-hidden="true"><%= fmt.initials(r.business_name) %></span>
+          <span>
+            <h3><%= r.business_name %></h3>
+            <span class="facts">
+              <span><%= d.zone_name || r.zone_name %><% if (mode === 'category' && !r.same_zone) { %>, <b style="color:#95600F">another zone</b><% } %></span>
+              <span><span class="stars"><%= fmt.stars(r.rating && r.rating.avg_rating) %></span> <%= r.rating && r.rating.ratings_count ? fmt.rating(r.rating.avg_rating) : 'No ratings yet' %></span>
+              <span>About <%= d.expected_delivery_time %> min<% if (mode === 'category' && r.zone_avg_delivery_time !== null) { %>; zone average <%= fmt.minutes(r.zone_avg_delivery_time) %><% } %></span>
+              <% if (mode === 'search') { %><span><%= r.priority === 1 ? 'Exact match' : r.priority === 2 ? 'Name starts with your search' : 'Name contains your search' %></span><% } %>
+            </span>
+          </span>
+          <span class="side"><%- d.is_open_now ? fmt.badge('Active', 'Open now') : fmt.badge('Off', 'Closed') %><span class="arrow" aria-hidden="true">›</span></span>
+        </a>
+      <% }) %>
+    </div></div>
+  <% } %>
+<% } else { %>
+  <div class="card"><div class="empty"><%- icon('store', 40) %><b>What are you looking for?</b>Type a business name or pick a category above.</div></div>
+<% } %>
+<%- include('../partials/bottom') %>

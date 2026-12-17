@@ -1,0 +1,71 @@
+<%- include('../partials/top') %>
+<div class="page-head">
+  <div><h1>Businesses</h1><p>Every business profile. Suspend an Active business with a reason<%= user.isSuper ? ', or reinstate a Suspended one' : '' %>.</p></div>
+</div>
+
+<div class="card mb">
+  <form method="get" class="filters">
+    <div class="field"><label>Status</label>
+      <div class="pills">
+        <% ['', 'Pending', 'Active', 'Suspended', 'Rejected'].forEach(function (s) { %>
+          <a class="pill <%= status === s ? 'on' : '' %>" href="?status=<%= s %>&type=<%= type %>"><%= s || 'All' %> <span class="muted small">(<%= counts[s] || 0 %>)</span></a>
+        <% }) %>
+      </div>
+    </div>
+    <div class="field" style="max-width:220px"><label for="type">Type</label>
+      <input type="hidden" name="status" value="<%= status %>">
+      <select id="type" name="type" onchange="this.form.submit()">
+        <option value="">Restaurants and pharmacies</option>
+        <option value="Restaurant" <%= type === 'Restaurant' ? 'selected' : '' %>>Restaurants</option>
+        <option value="Pharmacy" <%= type === 'Pharmacy' ? 'selected' : '' %>>Pharmacies</option>
+      </select>
+    </div>
+  </form>
+</div>
+
+<div class="card flush">
+  <% if (!list.length) { %>
+    <div class="empty"><%- icon('store', 40) %><b>No business matches these filters</b>Choose another status or type.</div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Business</th><th>Status</th><th>Zone</th><th>Partner</th><th>Hours</th><th class="right">Actions</th></tr></thead>
+      <tbody>
+        <% list.forEach(function (b) {
+             var mine = user.isSuper || b.zone_name === user.zoneName; %>
+          <tr>
+            <td class="row-title"><b><%= b.business_name %></b><span><%= b.business_type %> · #<%= b.business_id %></span></td>
+            <td><%- fmt.badge(b.status) %><% if (reasons[b.business_id]) { %><div class="small muted mt-s"><%= reasons[b.business_id] %></div><% } %></td>
+            <td><%= b.zone_name %></td>
+            <td><%= b.partner_name %></td>
+            <td class="nowrap small"><%= fmt.hours(b.opening_hour, b.closing_hour) %></td>
+            <td>
+              <div class="actions">
+                <% if (b.status === 'Active' && mine) { %>
+                  <form method="post" action="/admin/businesses/<%= b.business_id %>/suspend" class="btn-row"
+                        data-confirm="<%= b.business_name %> will be suspended: its open orders are cancelled and refunded, and its products are hidden from customers."
+                        data-confirm-title="Suspend this business?" data-confirm-ok="Suspend business">
+                    <input name="reason" required maxlength="255" placeholder="Reason" style="width:170px;padding:6px 10px" aria-label="Reason for suspending <%= b.business_name %>">
+                    <button class="btn danger ghost sm">Suspend</button>
+                  </form>
+                <% } else if (b.status === 'Suspended' && user.isSuper) { %>
+                  <form method="post" action="/admin/businesses/<%= b.business_id %>/reinstate" class="inline"
+                        data-confirm="<%= b.business_name %> will be Active again. Its products stay hidden until the partner re-enables them."
+                        data-confirm-title="Reinstate this business?" data-confirm-ok="Reinstate business">
+                    <button class="btn ok sm">Reinstate</button>
+                  </form>
+                <% } else if (b.status === 'Pending' && mine) { %>
+                  <a class="btn ghost sm" href="/admin/approvals">Review</a>
+                <% } else { %>
+                  <span class="small muted">—</span>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/bottom') %>

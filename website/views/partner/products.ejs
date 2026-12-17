@@ -1,0 +1,75 @@
+<%- include('../partials/top') %>
+<% var e = editing || {}; %>
+<div class="page-head"><div><h1>My products</h1><p>Add and edit products, hide or show them, and set discounts of up to half the price.</p></div></div>
+<% if (biz.status === 'Suspended') { %>
+  <div class="notice bad mb"><%- icon('alert', 22) %><div><b>Your business is suspended</b>You cannot add products or make them available until a Super Admin reinstates the business.</div></div>
+<% } %>
+<div class="grid grid-2">
+  <div class="card span-2 flush">
+    <div class="card-head"><h2>Products</h2><span class="badge plain"><%= products.length %></span></div>
+    <% if (!products.length) { %>
+      <div class="empty"><%- icon('box', 40) %><b>No products yet</b>Add your first product with the form below.</div>
+    <% } else { %>
+    <div class="table-wrap mt-s">
+      <table class="table">
+        <thead><tr><th>Product</th><th>Category</th><th class="num">Price</th><th>Discount</th><th>Status</th><th class="right">Actions</th></tr></thead>
+        <tbody>
+          <% products.forEach(function (p) { %>
+            <tr>
+              <td class="row-title ledger-name"><b><%= p.product_name %></b><span><%= p.description || '' %></span></td>
+              <td><%= p.category %></td>
+              <td class="num nowrap"><b><%= fmt.money(p.final_price) %></b><% if (Number(p.discount_amount) > 0) { %><div class="small muted"><s><%= fmt.money(p.price) %></s></div><% } %></td>
+              <td>
+                <form method="post" action="/partner/products/<%= p.product_id %>/promotion" class="actions" style="justify-content:flex-start">
+                  <input name="discount_amount" type="number" step="0.01" min="0" max="<%= (Number(p.price) / 2).toFixed(2) %>" required value="<%= Number(p.discount_amount).toFixed(2) %>" style="width:90px;padding:6px 8px" aria-label="Discount for <%= p.product_name %>">
+                  <button class="btn ghost sm">Set</button>
+                  <% if (Number(p.discount_amount) > 0) { %><button class="btn ghost sm" name="remove" value="1" formnovalidate>Remove</button><% } %>
+                </form>
+                <div class="small muted">max <%= fmt.money(Number(p.price) / 2) %></div>
+              </td>
+              <td><%- p.is_available ? fmt.badge('Active', 'Available') : fmt.badge('Off', 'Hidden') %></td>
+              <td>
+                <div class="actions">
+                  <a class="btn ghost sm" href="?edit=<%= p.product_id %>#edit">Edit</a>
+                  <form method="post" action="/partner/products/<%= p.product_id %>/status" class="inline">
+                    <input type="hidden" name="is_available" value="<%= p.is_available ? '0' : '1' %>">
+                    <button class="btn sm <%= p.is_available ? 'danger ghost' : 'ok' %>"><%= p.is_available ? 'Deactivate' : 'Reactivate' %></button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+
+  <div class="card" id="edit">
+    <div class="card-head"><div><h2><%= editing ? 'Edit ' + editing.product_name : 'Add a product' %></h2><p><%= editing ? 'Change the details and save.' : 'New products start without a discount.' %></p></div>
+      <% if (editing) { %><a class="btn ghost sm" href="/partner/products">Add a new one instead</a><% } %></div>
+    <form method="post" action="/partner/products">
+      <input type="hidden" name="product_id" value="<%= e.product_id || '' %>">
+      <div class="form-grid">
+        <div class="field"><label for="p_name">Name</label><input id="p_name" name="name" required maxlength="100" value="<%= old('name', e.product_name || '') %>"></div>
+        <div class="field"><label for="p_cat">Category</label><input id="p_cat" name="category" required maxlength="50" list="cats" value="<%= old('category', e.category || '') %>" placeholder="Main Dishes, Vitamins…">
+          <datalist id="cats"><% categories.forEach(function (c) { %><option value="<%= c %>"><% }) %></datalist></div>
+        <div class="field full"><label for="p_desc">Description <span class="opt">(optional)</span></label><input id="p_desc" name="description" maxlength="255" value="<%= old('description', e.description || '') %>"></div>
+        <div class="field"><label for="p_price">Price (EGP)</label><input id="p_price" name="price" type="number" step="0.01" min="0.01" required value="<%= old('price', e.price !== undefined ? Number(e.price).toFixed(2) : '') %>">
+          <% if (editing && Number(e.discount_amount) > 0) { %><span class="help">The current discount (<%= fmt.money(e.discount_amount) %>) cannot be more than half the new price.</span><% } %></div>
+        <div class="field"><label for="p_av">Visible to customers</label>
+          <select id="p_av" name="is_available"><option value="1" <%= old('is_available', editing ? (e.is_available ? '1' : '0') : '1') === '1' ? 'selected' : '' %>>Yes, available</option><option value="0" <%= old('is_available', editing ? (e.is_available ? '1' : '0') : '1') === '0' ? 'selected' : '' %>>No, hidden</option></select></div>
+      </div>
+      <div class="form-actions"><button class="btn" type="submit"><%- icon(editing ? 'check' : 'plus', 16) %> <%= editing ? 'Save product' : 'Add product' %></button></div>
+    </form>
+  </div>
+  <div class="card">
+    <h2>Tips</h2>
+    <ul class="small muted" style="padding-left:18px;margin:10px 0 0">
+      <li>Deactivating a product hides it from customers without deleting it.</li>
+      <li>A discount can be at most half of the price. Set it to 0 or press Remove to end it.</li>
+      <li>Products of a suspended business stay hidden until the business is reinstated and you reactivate them.</li>
+    </ul>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

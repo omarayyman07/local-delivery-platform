@@ -1,0 +1,108 @@
+<%- include('../partials/top') %>
+<%
+  var FLOW = ['Placed', 'Assigned', 'Picked Up', 'Delivered'];
+  function stepClass(status, step) {
+    if (status === 'Cancelled') return step === 'Placed' ? 'done' : '';
+    var at = FLOW.indexOf(status), me = FLOW.indexOf(step);
+    if (me < at) return 'done';
+    if (me === at) return status === 'Delivered' ? 'done' : 'now';
+    return '';
+  }
+%>
+<div class="page-head"><div><h1>My orders</h1><p>Where is my order now, and when will it arrive? Open an order to follow each part.</p></div></div>
+
+<% if (!orders.length) { %>
+  <div class="card"><div class="empty"><%- icon('receipt', 40) %><b>No orders yet</b>Your orders show up here after you check out. <a href="/customer/browse">Start shopping</a>.</div></div>
+<% } %>
+
+<% orders.forEach(function (o) { var live = o.status === 'Placed' || o.status === 'In Progress'; %>
+  <details class="order" id="order-<%= o.order_id %>" <%= open === o.order_id || (open === null && live) ? 'open' : '' %>>
+    <summary>
+      <div class="row-title"><b>Order #<%= o.order_id %></b><span><%= fmt.dateTime(o.order_date) %> · <%= o.zone_name %></span></div>
+      <div><%- fmt.badge(o.status) %></div>
+      <div class="hide-sm"><b><%= fmt.money(o.total_amount) %></b><div class="small muted"><%= o.payment_method %><%= Number(o.refunded_amount) > 0 ? ' · refunded ' + fmt.money(o.refunded_amount) : '' %></div></div>
+      <div class="hide-sm"><% if (o.eta) { %><span class="eta"><%- icon('clock', 14) %> <%= o.etaText %></span><% } else { %><span class="small muted"><%= o.number_of_suborders %> part<%= o.number_of_suborders === 1 ? '' : 's' %></span><% } %></div>
+      <span class="chev">›</span>
+    </summary>
+    <div class="order-body">
+      <% if (o.eta) { %>
+        <% if (o.eta.late) { %>
+          <div class="notice warn mb"><%- icon('alert', 22) %><div><b>Running late — it was expected by <%= fmt.dateTime(o.eta.at) %></b>We are sorry for the wait. <%= o.eta.why %></div></div>
+        <% } else { %>
+          <div class="notice info mb"><%- icon('bike', 22) %><div><b>Estimated arrival: around <%= fmt.time(o.eta.at) %> (<%= o.etaText %>)</b><%= o.eta.why %></div></div>
+        <% } %>
+      <% } %>
+
+      <% o.parts.forEach(function (p) { %>
+        <div class="part">
+          <div class="part-head"><b><%= p.business_name %></b>
+            <span class="btn-row"><%- fmt.badge(p.status) %><% if (p.eta) { %><span class="eta" <%- p.eta.late ? 'style="color:var(--warn);background:var(--warn-soft)"' : '' %>><%- icon('clock', 14) %> <%= p.eta.late ? 'due ' + fmt.dateTime(p.eta.at) : fmt.time(p.eta.at) %> · <%= p.etaText %></span><% } %></span></div>
+          <% if (p.status === 'Cancelled') { %>
+            <div class="steps"><div class="step done"><span class="dot">✓</span>Placed</div><div class="step cancel"><span class="dot">×</span>Cancelled</div></div>
+          <% } else { %>
+            <div class="steps">
+              <% FLOW.forEach(function (s, i) { var c = stepClass(p.status, s); %>
+                <div class="step <%= c %>"><span class="dot"><%= c === 'done' ? '✓' : i + 1 %></span><%= s %></div>
+              <% }) %>
+            </div>
+          <% } %>
+          <div class="meta">
+            <span>Products <b><%= fmt.money(p.total_price) %></b></span><span>Delivery <b><%= fmt.money(p.delivery_fee) %></b></span>
+            <% if (p.rider_name) { %><span>Rider <b><%= p.rider_name %></b></span><% } %>
+            <% if (p.picked_up_at) { %><span>Picked up <b><%= fmt.time(p.picked_up_at) %></b></span><% } %>
+            <% if (p.delivered_at) { %><span>Delivered <b><%= fmt.dateTime(p.delivered_at) %></b></span><% } %>
+            <% if (p.rider_rating) { %><span>You rated the rider <span class="stars"><%= fmt.stars(p.rider_rating) %></span></span><% } %>
+            <% if (p.has_feedback) { %><span class="badge b-ok plain">reviewed</span><% } %>
+          </div>
+
+          <% if (p.status === 'Delivered' && (!p.has_feedback || (p.delivery_id && !p.rider_rating))) { %>
+            <div class="grid grid-2 mt-s">
+              <% if (!p.has_feedback) { %>
+                <form method="post" action="/customer/orders/feedback" class="card" style="padding:14px">
+                  <h3>Review <%= p.business_name %></h3>
+                  <input type="hidden" name="order_id" value="<%= o.order_id %>"><input type="hidden" name="suborder_id" value="<%= p.suborder_id %>">
+                  <div class="field mt-s"><label for="h<%= p.suborder_id %>">Headline</label><input id="h<%= p.suborder_id %>" name="headline" required maxlength="100" placeholder="Great food!"></div>
+                  <div class="field mt-s"><label for="d<%= p.suborder_id %>">Details <span class="opt">(optional)</span></label><textarea id="d<%= p.suborder_id %>" name="description" maxlength="500"></textarea></div>
+                  <div class="field mt-s"><label for="r<%= p.suborder_id %>">Rating</label>
+                    <select id="r<%= p.suborder_id %>" name="rating" required><option value="">Choose…</option><% [5, 4, 3, 2, 1].forEach(function (n) { %><option value="<%= n %>"><%= '★'.repeat(n) %> (<%= n %>)</option><% }) %></select></div>
+                  <button class="btn sm mt-s" type="submit">Post review</button>
+                </form>
+              <% } %>
+              <% if (p.delivery_id && !p.rider_rating) { %>
+                <form method="post" action="/customer/orders/rate" class="card" style="padding:14px">
+                  <h3>Rate your rider<%= p.rider_name ? ', ' + p.rider_name : '' %></h3>
+                  <input type="hidden" name="order_id" value="<%= o.order_id %>"><input type="hidden" name="suborder_id" value="<%= p.suborder_id %>">
+                  <div class="field mt-s"><label for="rr<%= p.suborder_id %>">Rating</label>
+                    <select id="rr<%= p.suborder_id %>" name="rider_rating" required><option value="">Choose…</option><% [5, 4, 3, 2, 1].forEach(function (n) { %><option value="<%= n %>"><%= '★'.repeat(n) %> (<%= n %>)</option><% }) %></select></div>
+                  <button class="btn sm mt-s" type="submit">Rate rider</button>
+                </form>
+              <% } %>
+            </div>
+          <% } %>
+        </div>
+      <% }) %>
+
+      <div class="grid grid-2 mt">
+        <div>
+          <% if (o.cancellable) { %>
+            <form method="post" action="/customer/orders/<%= o.order_id %>/cancel"
+                  data-confirm="Order #<%= o.order_id %> will be cancelled. <%= o.refundable > 0 ? (o.payment_method === 'Cash' ? 'You will not be charged the ' + fmt.money(o.refundable) + ' cash payment.' : fmt.money(o.refundable) + ' will be refunded to your wallet.') : '' %><%= o.discount_amount > 0 ? ' Your voucher becomes usable again.' : '' %>"
+                  data-confirm-title="Cancel this order?" data-confirm-ok="Cancel order">
+              <button class="btn danger ghost" type="submit">Cancel order · refund <%= fmt.money(o.refundable) %></button>
+            </form>
+          <% } else if (live) { %>
+            <p class="small muted">This order can no longer be cancelled because a part of it was already picked up.</p>
+          <% } %>
+        </div>
+        <form method="post" action="/customer/orders/<%= o.order_id %>/reorder" class="filters" style="justify-content:flex-end">
+          <div class="field"><label for="ra<%= o.order_id %>">Reorder to</label>
+            <select id="ra<%= o.order_id %>" name="address_id" required>
+              <% addresses.forEach(function (a) { %><option value="<%= a.address_id %>"><%= a.description %> · <%= a.zone_name %><%= a.is_active ? ' (active)' : '' %></option><% }) %>
+            </select></div>
+          <button class="btn ghost" type="submit"><%- icon('receipt', 16) %> Reorder</button>
+        </form>
+      </div>
+    </div>
+  </details>
+<% }) %>
+<%- include('../partials/bottom') %>

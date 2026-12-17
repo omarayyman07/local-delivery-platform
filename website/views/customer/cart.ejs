@@ -1,0 +1,86 @@
+<%- include('../partials/top') %>
+<div class="page-head"><div><h1>My cart</h1><p><% if (profile.active_address) { %>For <b><%= profile.active_address %></b> · <%= profile.active_zone %> · delivery fee <%= fmt.money(fee) %> per business<% } else { %>You need an active address to have a cart.<% } %></p></div>
+  <a class="btn ghost" href="/customer/browse"><%- icon('search', 16) %> Keep shopping</a></div>
+
+<% if (!cartId) { %>
+  <div class="card"><div class="empty"><%- icon('cart', 40) %><b>You have no cart for your active address</b>
+    <% if (profile.active_address) { %>
+      <p>Create one, then add products from the businesses near <%= profile.active_address %>.</p>
+      <form method="post" action="/customer/cart/create" class="inline"><button class="btn mt-s" type="submit"><%- icon('plus', 16) %> Create my cart</button></form>
+    <% } else { %>
+      <p><a href="/customer/addresses">Add an address</a> first.</p>
+    <% } %>
+  </div></div>
+<% } else if (!items.length) { %>
+  <div class="card"><div class="empty"><%- icon('cart', 40) %><b>Your cart is empty</b>Add products from a business page. <a href="/customer/browse">Browse businesses</a>.</div></div>
+<% } else { %>
+<div class="grid cart-grid">
+  <div class="stack">
+    <% groups.forEach(function (g) { %>
+      <div class="card">
+        <div class="card-head"><div><h2><a href="/customer/business/<%= g.business_id %>" style="color:inherit"><%= g.business_name %></a></h2>
+          <p><%- g.details && g.details.is_open_now ? fmt.badge('Active', 'Open now') : fmt.badge('Off', 'Closed now') %> · delivered separately · fee <%= fmt.money(fee) %></p></div></div>
+        <% g.items.forEach(function (it) { %>
+          <div class="part-head" style="padding:10px 0;border-top:1px solid var(--line)">
+            <div class="row-title"><b><%= it.quantity %> × <%= it.product_name %></b>
+              <span><%= fmt.money(it.unit_price) %> each<%= it.notes ? ' · “' + it.notes + '”' : '' %><% if (!it.is_available) { %> · <b style="color:var(--bad)">no longer available</b><% } %></span></div>
+            <div class="btn-row"><b><%= fmt.money(it.line_total) %></b>
+              <form method="post" action="/customer/cart/remove" class="inline"><input type="hidden" name="product_id" value="<%= it.product_id %>"><input type="hidden" name="name" value="<%= it.product_name %>">
+                <button class="btn ghost sm" type="submit" aria-label="Remove <%= it.product_name %>">Remove</button></form></div>
+          </div>
+        <% }) %>
+      </div>
+    <% }) %>
+  </div>
+
+  <div class="receipt-wrap"><div class="receipt">
+    <h2>Your receipt</h2>
+    <p class="muted small">What you will pay, and why. Change the voucher or payment method and it updates.</p>
+    <hr class="rule">
+    <form method="get" action="/customer/cart" data-auto>
+      <div class="field"><label for="voucher">Voucher <span class="opt">(optional)</span></label>
+        <select id="voucher" name="voucher">
+          <option value="">No voucher</option>
+          <% vouchers.forEach(function (v) { %><option value="<%= v.voucher_id %>" <%= voucherId === v.voucher_id ? 'selected' : '' %>><%= v.promo_code %> — <%= v.is_percentage ? fmt.num(v.amount) + '% off' : fmt.money(v.amount) + ' off' %> (until <%= fmt.date(v.expiry_date) %>)</option><% }) %>
+        </select></div>
+      <div class="field mt-s"><label>Payment method</label>
+        <div class="choice">
+          <label><input type="radio" name="method" value="Cash" <%= method === 'Cash' ? 'checked' : '' %>> Cash</label>
+          <label><input type="radio" name="method" value="Card" <%= method === 'Card' ? 'checked' : '' %>> Card</label>
+          <label><input type="radio" name="method" value="Wallet" <%= method === 'Wallet' ? 'checked' : '' %>> Wallet</label>
+        </div></div>
+      <% if (method === 'Card') { %>
+        <div class="field mt-s"><label for="card">Card</label>
+          <% if (!cards.length) { %><p class="small">You have no saved card. <a href="/customer/addresses#cards">Save a card</a> first.</p><% } else { %>
+          <select id="card" name="card"><% cards.forEach(function (c) { %><option value="<%= c.card_id %>" <%= cardId === c.card_id ? 'selected' : '' %>>•••• <%= c.last_four_digits %> · <%= c.card_holder_name %> (exp <%= fmt.date(c.expiration_date) %>)</option><% }) %></select><% } %>
+        </div>
+      <% } %>
+      <noscript><button class="btn ghost sm mt-s">Update total</button></noscript>
+    </form>
+
+    <hr class="rule">
+    <div class="sum">
+      <% groups.forEach(function (g) { %>
+        <div class="line"><span><%= g.business_name %></span><span><%= fmt.money(g.subtotal) %></span></div>
+      <% }) %>
+      <div class="line"><span>Delivery fees (<%= groups.length %> × <%= fmt.money(fee) %>)</span><span><%= fmt.money(fees) %></span></div>
+      <% if (voucherId) { %><div class="line minus"><span>Voucher discount</span><span>− <%= fmt.money(discount) %></span></div><% } %>
+      <div class="line total"><span>Total</span><span><%= fmt.money(total) %></span></div>
+    </div>
+    <p class="small muted">Each business delivers its part separately, so each one adds a delivery fee. <% if (voucherId) { %>The voucher applies to the products, not to the delivery fees.<% } %></p>
+    <% if (method === 'Wallet' && Number(profile.wallet_balance) < total) { %>
+      <div class="notice warn mt-s"><%- icon('alert', 20) %><div>Your wallet has <%= fmt.money(profile.wallet_balance) %>, which is not enough. Choose Cash or Card.</div></div>
+    <% } %>
+    <% problems.forEach(function (p) { %><div class="notice bad mt-s"><%- icon('alert', 20) %><div><%= p %></div></div><% }) %>
+
+    <form method="post" action="/customer/cart/checkout" class="mt"
+          data-confirm="You will pay <%= fmt.money(total) %> by <%= method.toLowerCase() %> for <%= items.length %> product<%= items.length === 1 ? '' : 's' %> from <%= groups.length %> business<%= groups.length === 1 ? '' : 'es' %>." data-confirm-title="Place this order?" data-confirm-ok="Place order">
+      <input type="hidden" name="voucher_id" value="<%= voucherId || '' %>">
+      <input type="hidden" name="payment_method" value="<%= method %>">
+      <input type="hidden" name="card_id" value="<%= method === 'Card' && cardId ? cardId : '' %>">
+      <button class="btn block" type="submit" <%= method === 'Card' && !cards.length ? 'disabled' : '' %>><%- icon('check', 16) %> Place order for <%= fmt.money(total) %></button>
+    </form>
+  </div></div>
+</div>
+<% } %>
+<%- include('../partials/bottom') %>

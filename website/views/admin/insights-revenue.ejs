@@ -1,0 +1,40 @@
+<%- include('../partials/top') %>
+<% var maxGross = Math.max.apply(null, report.map(function (r) { return Number(r.gross_sales); }).concat([0])); %>
+<div class="page-head"><div><div class="crumb">Insights</div><h1>Where did the money of <%= fmt.date(new Date(day)) %> come from?</h1><p>Sales of the non-cancelled parts of the orders placed that day, per zone and business type.</p></div></div>
+<div class="card mb">
+  <form method="get" class="filters">
+    <div class="field"><label for="date">Day</label><input id="date" name="date" type="date" value="<%= day %>" required></div>
+    <button class="btn" type="submit">Show</button>
+    <% if (days.length) { %>
+      <div class="field"><label>Days with orders</label><div class="pills">
+        <% days.forEach(function (d) { var iso = fmt.isoDate(d.order_day); %><a class="pill <%= iso === day ? 'on' : '' %>" href="?date=<%= iso %>"><%= fmt.date(d.order_day) %></a><% }) %>
+      </div></div>
+    <% } %>
+  </form>
+</div>
+<div class="grid grid-4 mb">
+  <div class="kpi"><div class="kpi-ic"><%- icon('coins') %></div><div class="label">Platform earned</div><div class="value"><%= fmt.money(totals.commission) %></div><div class="hint">commission on sales</div></div>
+  <div class="kpi"><div class="kpi-ic"><%- icon('receipt') %></div><div class="label">Gross sales</div><div class="value"><%= fmt.money(totals.gross) %></div><div class="hint">paid to businesses</div></div>
+  <div class="kpi"><div class="kpi-ic"><%- icon('bike') %></div><div class="label">Delivery fees</div><div class="value"><%= fmt.money(totals.fees) %></div><div class="hint">collected for riders</div></div>
+  <div class="kpi"><div class="kpi-ic"><%- icon('box') %></div><div class="label">Order parts</div><div class="value"><%= totals.suborders %></div><div class="hint">non-cancelled SubOrders</div></div>
+</div>
+<div class="card flush">
+  <% if (!report.length) { %>
+    <div class="empty"><%- icon('coins', 40) %><b>No sales on this day</b>Pick one of the days with orders above.</div>
+  <% } else { %>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>Zone</th><th>Business type</th><th class="num">Order parts</th><th style="width:28%">Gross sales</th><th class="num">Delivery fees</th><th class="num">Platform commission</th></tr></thead>
+      <tbody>
+        <% report.forEach(function (r) { %>
+          <tr><td><b><%= r.zone_name %></b></td><td><%= r.business_type %></td><td class="num"><%= r.number_of_suborders %></td>
+            <td><div class="bar-row" style="grid-template-columns:1fr 110px"><div class="bar"><span style="width:<%= fmt.pct(r.gross_sales, maxGross) %>%"></span></div><span class="val"><%= fmt.money(r.gross_sales) %></span></div></td>
+            <td class="num"><%= fmt.money(r.delivery_fees) %></td><td class="num"><b><%= fmt.money(r.platform_commission) %></b></td></tr>
+        <% }) %>
+        <tr><td colspan="2"><b>Total</b></td><td class="num"><b><%= totals.suborders %></b></td><td class="right"><b><%= fmt.money(totals.gross) %></b></td><td class="num"><b><%= fmt.money(totals.fees) %></b></td><td class="num"><b><%= fmt.money(totals.commission) %></b></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <% } %>
+</div>
+<%- include('../partials/bottom') %>

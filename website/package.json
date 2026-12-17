@@ -1,0 +1,35 @@
+{
+  "name": "team59-local-delivery",
+  "version": "1.0.0",
+  "description": "Databases I Milestone 3 - Team 59 - Local Business Delivery and Fulfillment Management System",
+  "main": "app.js",
+  "private": true,
+  "scripts": {
+    "start": "node app.js",
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "msnodesqlv8": "^4.5.0",
+    "mssql": "^11.0.1"
+  },
+  "allowScripts": {
+    "msnodesqlv8@4.5.0": true
+  },
+  "devDependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
+    "@fontsource-variable/figtree": "5.3.0",
+    "@react-three/fiber": "9.8.2",
+    "@shadergradient/react": "2.4.20",
+    "camera-controls": "3.1.1",
+    "esbuild": "0.28.2",
+    "gsap": "3.15.1",
+    "lenis": "1.3.27",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "three": "0.186.1",
+    "three-stdlib": "2.36.1"
+  }
+}

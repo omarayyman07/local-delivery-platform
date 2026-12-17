@@ -1,0 +1,67 @@
+<%- include('../partials/top') %>
+<div class="page-head"><div><h1>Admins</h1><p>Create admins and move Zone Admins between zones. Only Super Admins see this page.</p></div></div>
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><div><h2>Create an admin</h2><p>A Zone Admin manages one zone; a Super Admin manages all of them.</p></div></div>
+    <form method="post" action="/admin/admins">
+      <div class="form-grid">
+        <div class="field"><label for="a_first">First name</label><input id="a_first" name="first_name" required maxlength="30" value="<%= old('first_name') %>"></div>
+        <div class="field"><label for="a_last">Last name</label><input id="a_last" name="last_name" required maxlength="30" value="<%= old('last_name') %>"></div>
+        <div class="field"><label for="a_middle">Middle name <span class="opt">(optional)</span></label><input id="a_middle" name="middle_name" maxlength="30" value="<%= old('middle_name') %>"></div>
+        <div class="field"><label for="a_user">Username</label><input id="a_user" name="username" required maxlength="30" value="<%= old('username') %>"></div>
+        <div class="field"><label for="a_email">Email</label><input id="a_email" name="email" type="email" required maxlength="100" value="<%= old('email') %>"></div>
+        <div class="field"><label for="a_pass">Password</label><input id="a_pass" name="password" type="password" required maxlength="30" autocomplete="new-password"></div>
+        <div class="field"><label for="a_phone">Mobile number</label><input id="a_phone" name="phone" required inputmode="numeric" pattern="\d{11}" data-digits="11" value="<%= old('phone') %>" placeholder="11 digits"></div>
+        <div class="field"><label for="a_dob">Date of birth <span class="opt">(optional)</span></label><input id="a_dob" name="dob" type="date" max="<%= fmt.today() %>" value="<%= old('dob') %>"></div>
+        <div class="field full"><label>Role</label>
+          <div class="choice">
+            <label><input type="radio" name="role" value="Zone Admin" <%= old('role', 'Zone Admin') === 'Zone Admin' ? 'checked' : '' %>> <span>Zone Admin<small>Manages one zone</small></span></label>
+            <label><input type="radio" name="role" value="Super Admin" <%= old('role') === 'Super Admin' ? 'checked' : '' %>> <span>Super Admin<small>Manages everything</small></span></label>
+          </div>
+        </div>
+        <div class="field full" data-show-when="role=Zone Admin"><label for="a_zone">Zone</label>
+          <select id="a_zone" name="zone_id" required>
+            <option value="">Choose a zone…</option>
+            <% zones.forEach(function (z) { %><option value="<%= z.zone_id %>" <%= String(old('zone_id')) === String(z.zone_id) ? 'selected' : '' %>><%= z.zone_name %></option><% }) %>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions"><button class="btn" type="submit"><%- icon('plus', 16) %> Create admin</button></div>
+    </form>
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-head"><div><h2>Assign or move a Zone Admin</h2><p>The admin will manage the chosen zone from now on.</p></div></div>
+      <form method="post" action="/admin/admins/assign" class="form-grid">
+        <div class="field"><label for="m_admin">Zone Admin</label>
+          <select id="m_admin" name="admin_id" required>
+            <option value="">Choose…</option>
+            <% admins.filter(function (a) { return a.role === 'Zone Admin'; }).forEach(function (a) { %>
+              <option value="<%= a.admin_id %>"><%= a.admin_name %> (<%= a.zone_name || 'no zone' %>)</option>
+            <% }) %>
+          </select></div>
+        <div class="field"><label for="m_zone">New zone</label>
+          <select id="m_zone" name="zone_id" required>
+            <option value="">Choose…</option>
+            <% zones.forEach(function (z) { %><option value="<%= z.zone_id %>"><%= z.zone_name %></option><% }) %>
+          </select></div>
+        <div class="full"><button class="btn" type="submit"><%- icon('map', 16) %> Assign zone</button></div>
+      </form>
+    </div>
+    <div class="card flush">
+      <div class="card-head"><h2>All admins</h2></div>
+      <div class="table-wrap mt-s">
+        <table class="table">
+          <thead><tr><th>Admin</th><th>Role</th><th>Zone</th></tr></thead>
+          <tbody>
+            <% admins.forEach(function (a) { %>
+              <tr><td class="row-title"><b><%= a.admin_name %><%= a.admin_id === user.id ? ' (you)' : '' %></b><span>@<%= a.username %></span></td><td><%- fmt.badge(a.role) %></td><td><%= a.zone_name || '—' %></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,44 @@
+<%- include('../partials/top') %>
+<%
+  var maxRev = Math.max.apply(null, sales.map(function (s) { return Number(s.revenue_per_product); }).concat([0]));
+  var f = feedback || { avg_rating: null, number_of_feedbacks: 0, five_star: 0, four_star: 0, three_star: 0, two_star: 0, one_star: 0 };
+  var dist = [[5, f.five_star], [4, f.four_star], [3, f.three_star], [2, f.two_star], [1, f.one_star]];
+  var maxStar = Math.max.apply(null, dist.map(function (d) { return d[1]; }).concat([0]));
+%>
+<div class="page-head"><div><h1>My business performance</h1><p>Which products bring my revenue, and what do customers think of <%= biz.business_name %>?</p></div></div>
+<div class="card mb"><%- include('../partials/range', { range: range }) %></div>
+<div class="grid grid-4 mb">
+  <div class="kpi"><div class="kpi-ic"><%- icon('coins') %></div><div class="label">Revenue</div><div class="value"><%= fmt.money(total.revenue) %></div><div class="hint"><%= fmt.date(new Date(range.from)) %> – <%= fmt.date(new Date(range.to)) %></div></div>
+  <div class="kpi"><div class="kpi-ic"><%- icon('box') %></div><div class="label">Units sold</div><div class="value"><%= total.units %></div><div class="hint"><%= sales.length %> product<%= sales.length === 1 ? '' : 's' %> sold</div></div>
+  <div class="kpi"><div class="kpi-ic"><%- icon('star') %></div><div class="label">Average rating</div><div class="value"><%= fmt.rating(f.avg_rating) %></div><div class="hint stars"><%= fmt.stars(f.avg_rating) %></div></div>
+  <div class="kpi"><div class="kpi-ic"><%- icon('users') %></div><div class="label">Reviews</div><div class="value"><%= f.number_of_feedbacks %></div><div class="hint">all time</div></div>
+</div>
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><div><h2>Revenue by product</h2><p>Non-cancelled order parts in the period.</p></div></div>
+    <% if (!sales.length) { %>
+      <div class="empty"><%- icon('chart', 40) %><b>No sales in this period</b>Try a wider date range.</div>
+    <% } else { %>
+      <div class="bars">
+        <% sales.forEach(function (s) { %>
+          <div class="bar-row" style="grid-template-columns:150px 1fr 110px"><span class="name" title="<%= s.product_name %>"><b><%= s.product_name %></b><br><span class="small muted"><%= s.units_sold %> sold</span></span>
+            <div class="bar ok"><span style="width:<%= fmt.pct(s.revenue_per_product, maxRev) %>%"></span></div><span class="val"><%= fmt.money(s.revenue_per_product) %></span></div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>What customers think</h2><p>Ratings from every review of your business.</p></div></div>
+    <% if (!f.number_of_feedbacks) { %>
+      <div class="empty"><%- icon('star', 40) %><b>No reviews yet</b>Reviews appear after customers receive their orders.</div>
+    <% } else { %>
+      <div class="bars star-dist">
+        <% dist.forEach(function (d) { %>
+          <div class="bar-row"><span class="stars"><%= d[0] %> ★</span><div class="bar"><span style="width:<%= fmt.pct(d[1], maxStar) %>%;background:#f59e0b"></span></div><span class="val"><%= d[1] %></span></div>
+        <% }) %>
+      </div>
+      <p class="small muted mt"><%= Number(f.avg_rating) >= 4 ? 'Customers love you — keep it up!' : Number(f.avg_rating) >= 3 ? 'Customers are mostly happy. Look at the lower ratings for ideas.' : 'Customers are not happy. Check quality and delivery times.' %></p>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

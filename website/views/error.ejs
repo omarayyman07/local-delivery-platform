@@ -1,0 +1,11 @@
+<% locals.plainTop = true; %>
+<%- include('partials/top') %>
+<div class="card" style="max-width:620px;margin:120px auto 40px">
+  <div class="empty">
+    <%- icon('alert', 40) %>
+    <b><%= title %></b>
+    <p><%= message %></p>
+    <a class="btn mt-s" href="<%= user ? '/' + user.role : '/' %>">Go to the <%= user ? 'home' : 'start' %> page</a>
+  </div>
+</div>
+<%- include('partials/bottom') %>

@@ -1,0 +1,62 @@
+<%- include('../partials/top') %>
+<div class="page-head"><div><h1>Customers & blacklist</h1><p>Blacklist a customer for fraudulent behaviour, and lift a blacklist you set.</p></div></div>
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><div><h2>Blacklist a customer</h2><p><%= user.isSuper ? 'You can blacklist any customer.' : 'You can blacklist customers with an address in ' + (user.zoneName || 'your zone') + '.' %></p></div></div>
+    <form method="post" action="/admin/customers/blacklist"
+          data-confirm="{customer_id} will be blacklisted: their open orders are cancelled and refunded, their unused vouchers are removed, and they cannot shop until you lift the blacklist."
+          data-confirm-title="Blacklist {customer_id}?" data-confirm-ok="Blacklist customer">
+      <div class="field"><label for="b_cust">Customer</label>
+        <select id="b_cust" name="customer_id" required>
+          <option value="">Choose a customer…</option>
+          <% customers.filter(function (c) { return c.account_status !== 'Blacklisted'; }).forEach(function (c) { %>
+            <option value="<%= c.customer_id %>"><%= c.customer_name %> (@<%= c.username %>)<%= c.active_zone ? ' · ' + c.active_zone : '' %></option>
+          <% }) %>
+        </select></div>
+      <div class="field mt-s"><label for="b_reason">Reason</label><textarea id="b_reason" name="reason" required maxlength="255" placeholder="What did the customer do?"><%= old('reason') %></textarea></div>
+      <div class="form-actions"><button class="btn danger" type="submit">Blacklist customer</button></div>
+    </form>
+  </div>
+  <div class="card flush">
+    <div class="card-head"><div><h2>Blacklisted customers</h2><p>Only the admin who blacklisted a customer can lift it.</p></div></div>
+    <% if (!blacklisted.length) { %>
+      <div class="empty"><%- icon('users', 40) %><b>Nobody is blacklisted</b></div>
+    <% } else { %>
+    <div class="table-wrap mt-s">
+      <table class="table">
+        <thead><tr><th>Customer</th><th>Reason</th><th class="right">Action</th></tr></thead>
+        <tbody>
+          <% blacklisted.forEach(function (c) { %>
+            <tr>
+              <td class="row-title"><b><%= c.customer_name %></b><span>by <%= c.admin_id === user.id ? 'you' : c.blacklisted_by %></span></td>
+              <td class="small"><%= c.reason %></td>
+              <td class="right">
+                <% if (c.admin_id === user.id) { %>
+                  <form method="post" action="/admin/customers/<%= c.customer_id %>/lift" class="inline"
+                        data-confirm="<%= c.customer_name %> will be Active again and can shop as before." data-confirm-title="Lift this blacklist?" data-confirm-ok="Lift blacklist">
+                    <button class="btn ok sm">Lift</button>
+                  </form>
+                <% } else { %><span class="small muted">Set by <%= c.blacklisted_by %></span><% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </div>
+</div>
+<div class="card flush mt">
+  <div class="card-head"><h2>All customers</h2><span class="badge plain"><%= customers.length %></span></div>
+  <div class="table-wrap mt-s">
+    <table class="table">
+      <thead><tr><th>Customer</th><th>Email</th><th>Active zone</th><th>Status</th></tr></thead>
+      <tbody>
+        <% customers.forEach(function (c) { %>
+          <tr><td class="row-title"><b><%= c.customer_name %></b><span>@<%= c.username %></span></td><td class="small"><%= c.email %></td><td><%= c.active_zone || '—' %></td><td><%- fmt.badge(c.account_status) %></td></tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,18 @@
+<% if (user) { %>
+    </main>
+  </div>
+<% } else { %>
+  </main>
+<% } %>
+  <dialog class="modal" id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title"><%- icon('alert', 20) %><span>Are you sure?</span></h2>
+    <p id="confirm-text"></p>
+    <div class="btn-row">
+      <button class="btn ghost" type="button" data-cancel>Go back</button>
+      <button class="btn danger" type="button" data-ok>Yes, continue</button>
+    </div>
+  </dialog>
+  <script src="/js/app.js?v=<%= v %>" defer></script>
+  <% if (user || (typeof gradient !== 'undefined' && gradient)) { %><script src="/js/gradient.js?v=<%= v %>" defer></script><% } %>
+</body>
+</html>

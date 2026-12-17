@@ -1,0 +1,39 @@
+<%- include('../partials/top') %>
+<div class="page-head">
+  <div><h1>Business approvals</h1><p>Approve a business to make it Active, or reject it so the partner can correct and resend it.</p></div>
+</div>
+<div class="card flush">
+  <% if (!pending.length) { %>
+    <div class="empty"><%- icon('check', 40) %><b>Nothing is waiting for approval</b>New businesses show up here as soon as partners register them.</div>
+  <% } else { %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Business</th><th>Type</th><th>Zone</th><th>Partner</th><th class="right">Decision</th></tr></thead>
+        <tbody>
+          <% pending.forEach(function (b) {
+               var mine = user.isSuper || b.zone_name === user.zoneName; %>
+            <tr>
+              <td class="row-title"><b><%= b.business_name %></b><span>#<%= b.business_id %></span></td>
+              <td><%= b.business_type %></td>
+              <td><%= b.zone_name %><% if (!user.isSuper && mine) { %> <span class="badge b-info plain">your zone</span><% } %></td>
+              <td><%= b.partner_name %></td>
+              <td>
+                <% if (mine) { %>
+                  <div class="actions">
+                    <form method="post" action="/admin/approvals/<%= b.business_id %>/approve" class="inline"><button class="btn ok sm"><%- icon('check', 15) %> Approve</button></form>
+                    <form method="post" action="/admin/approvals/<%= b.business_id %>/reject" class="inline"
+                          data-confirm="<%= b.business_name %> will be rejected. The partner will see it as Rejected and can register it again with corrected details."
+                          data-confirm-title="Reject this business?" data-confirm-ok="Reject business"><button class="btn danger ghost sm">Reject</button></form>
+                  </div>
+                <% } else { %>
+                  <div class="right small muted">Another zone's admin decides</div>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<%- include('../partials/bottom') %>

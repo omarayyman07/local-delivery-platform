@@ -1,0 +1,77 @@
+<% locals.gradient = true; %>
+<%- include('../partials/top') %>
+<section class="dusk" data-gradient="band">
+  <h1 data-split>Good to see you, <%= profile.admin_name.split(' ')[0] %>.</h1>
+  <p data-after-split><%= profile.role %>. <% if (profile.zone_name) { %>You manage <b><%= profile.zone_name %></b>.<% } else if (profile.role === 'Zone Admin') { %>No zone is assigned to you yet.<% } else { %>You can manage every zone.<% } %></p>
+  <div class="btn-row" data-after-split>
+    <a class="btn ghost" href="/admin/approvals"><%- icon('check', 16) %> Approvals<% if (pending.length) { %> <span class="badge plain"><%= pending.length %> waiting</span><% } %></a>
+    <a class="btn" href="/admin/vouchers"><%- icon('ticket', 16) %> Issue a voucher</a>
+  </div>
+</section>
+
+<% if (mismatches.length) { %>
+  <div class="notice bad mb">
+    <%- icon('alert', 22) %>
+    <div style="flex:1">
+      <b><%= mismatches.length %> order<%= mismatches.length === 1 ? '' : 's' %> with totals that do not match — check them now</b>
+      An order total differs from the sum of its parts, or its payment is missing or different.
+      <div class="table-wrap mt-s">
+        <table class="table" style="background:#fff;border-radius:10px">
+          <thead><tr><th>Order</th><th class="num">Expected total</th><th class="num">Order total</th><th class="num">Payment</th><th>Problem</th></tr></thead>
+          <tbody>
+            <% mismatches.forEach(function (m) {
+                 var probs = [];
+                 if (Number(m.expected_total) !== Number(m.order_total)) probs.push('total ≠ parts');
+                 if (m.payment_amount === null) probs.push('no payment');
+                 else if (Number(m.payment_amount) !== Number(m.order_total)) probs.push('payment ≠ total'); %>
+              <tr><td>#<%= m.order_id %></td><td class="num"><%= fmt.money(m.expected_total) %></td><td class="num"><%= fmt.money(m.order_total) %></td><td class="num"><%= fmt.money(m.payment_amount) %></td><td><span class="badge b-bad"><%= probs.join(', ') %></span></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+<% } else { %>
+  <div class="notice good mb"><%- icon('check', 22) %><div><b>All order totals match</b>Every order equals the sum of its parts and has a matching payment.</div></div>
+<% } %>
+
+<h2 class="mb" style="font-size:28px">Is the platform healthy today?</h2>
+<div class="grid grid-5">
+  <div class="kpi"><div class="kpi-ic"><%- icon('store') %></div><div class="label">Active businesses</div><div class="value" data-count="<%= health.active_businesses %>"><%= health.active_businesses %></div><div class="hint">open for orders</div></div>
+  <div class="kpi <%= health.available_riders === 0 ? 'bad' : '' %>"><div class="kpi-ic"><%- icon('bike') %></div><div class="label">Available riders</div><div class="value" data-count="<%= health.available_riders %>"><%= health.available_riders %></div><div class="hint"><%= health.available_riders === 0 ? 'nobody can deliver!' : 'ready to deliver' %></div></div>
+  <div class="kpi"><div class="kpi-ic"><%- icon('receipt') %></div><div class="label">Orders today</div><div class="value" data-count="<%= health.orders_today %>"><%= health.orders_today %></div><div class="hint">placed since midnight</div></div>
+  <div class="kpi"><div class="kpi-ic"><%- icon('clock') %></div><div class="label">Avg delivery today</div><div class="value"><%= health.avg_delivery_time_today === null ? '—' : fmt.minutes(health.avg_delivery_time_today) %></div><div class="hint">pickup to door</div></div>
+  <div class="kpi <%= health.low_ratings_today > 0 ? 'warn' : 'good' %>"><div class="kpi-ic"><%- icon('star') %></div><div class="label">Low ratings today</div><div class="value" data-count="<%= health.low_ratings_today %>"><%= health.low_ratings_today %></div><div class="hint">feedback of 2★ or less</div></div>
+</div>
+
+<div class="grid grid-3 mt">
+  <div class="card">
+    <div class="card-head"><h3>Waiting for approval</h3><a href="/admin/approvals" class="small">Review</a></div>
+    <% if (!pending.length) { %><p class="muted">No business is waiting. 🎉</p><% } %>
+    <% pending.slice(0, 4).forEach(function (b) { %>
+      <div class="row-title mt-s"><b><%= b.business_name %></b><span><%= b.business_type %> · <%= b.zone_name %> · <%= b.partner_name %></span></div>
+    <% }) %>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Suspended businesses</h3><a href="/admin/businesses?status=Suspended" class="small">Open</a></div>
+    <% if (!suspended.length) { %><p class="muted">None.</p><% } %>
+    <% suspended.slice(0, 4).forEach(function (b) { %>
+      <div class="row-title mt-s"><b><%= b.business_name %></b><span><%= b.zone_name %> · <%= b.suspension_reason %></span></div>
+    <% }) %>
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Blacklisted customers</h3><a href="/admin/customers" class="small">Open</a></div>
+    <% if (!blacklisted.length) { %><p class="muted">None.</p><% } %>
+    <% blacklisted.slice(0, 4).forEach(function (c) { %>
+      <div class="row-title mt-s"><b><%= c.customer_name %></b><span><%= c.reason %> · by <%= c.blacklisted_by %></span></div>
+    <% }) %>
+  </div>
+</div>
+
+<div class="grid grid-4 mt">
+  <a class="card" href="/admin/insights/zones"><h3><%- icon('chart') %> Zone comparison</h3><p class="muted small mt-s">Which zone is strongest and which needs help?</p></a>
+  <a class="card" href="/admin/insights/revenue"><h3><%- icon('coins') %> Revenue of a day</h3><p class="muted small mt-s">Where did the money come from?</p></a>
+  <a class="card" href="/admin/insights/riders"><h3><%- icon('bike') %> Riders</h3><p class="muted small mt-s">Who is best, who is falling behind?</p></a>
+  <a class="card" href="/admin/insights/market"><h3><%- icon('trend') %> Market</h3><p class="muted small mt-s">What sells, and what do customers love?</p></a>
+</div>
+<%- include('../partials/bottom') %>

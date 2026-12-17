@@ -1,0 +1,46 @@
+<% locals.gradient = true; %>
+<%- include('../partials/top') %>
+<section class="dusk" data-gradient="band">
+  <h1 data-split>What's next, <%= profile.rider_name.split(' ')[0] %>?</h1>
+  <p data-after-split>Your <%= profile.vehicle_type.toLowerCase() %>, plate <%= profile.plate_no %>, delivering in <b><%= profile.zone_name %></b>.</p>
+  <form method="post" action="/rider/availability" class="btn-row" data-after-split>
+    <input type="hidden" name="is_available" value="<%= profile.is_available ? '0' : '1' %>">
+    <span class="badge"><%= profile.is_available ? 'Available for new deliveries' : 'Unavailable' %></span>
+    <button class="btn <%= profile.is_available ? 'ghost' : 'ok' %>" type="submit"><%= profile.is_available ? 'Go unavailable' : 'Go available' %></button>
+  </form>
+</section>
+<% if (!profile.is_available) { %>
+  <div class="notice info mb"><%- icon('clock', 22) %><div><b>You are unavailable</b>No new deliveries will be assigned to you. You can still finish the ones below.</div></div>
+<% } %>
+
+<% if (!deliveries.length) { %>
+  <div class="card"><div class="empty"><%- icon('bike', 40) %><b>No active deliveries</b><%= profile.is_available ? 'New orders in ' + profile.zone_name + ' will appear here when they are assigned to you.' : 'Go available to receive new deliveries.' %></div></div>
+<% } %>
+
+<% deliveries.forEach(function (d, i) {
+     var picked = d.status === 'Picked Up'; %>
+  <div class="card">
+    <div class="card-head">
+      <div><h2><%= i === 0 ? 'Next: ' : '' %><%= picked ? 'Deliver to ' + d.customer_name : 'Pick up at ' + d.business_name %></h2>
+        <p>Delivery #<%= d.delivery_id %> · order #<%= d.order_id %> · assigned <%= fmt.dateTime(d.assigned_at) %></p></div>
+      <%- fmt.badge(d.status) %>
+    </div>
+    <div class="steps" aria-label="Delivery progress">
+      <div class="step done"><span class="dot">✓</span>Assigned</div>
+      <div class="step <%= picked ? 'done' : 'now' %>"><span class="dot"><%= picked ? '✓' : '2' %></span>Picked up</div>
+      <div class="step <%= picked ? 'now' : '' %>"><span class="dot">3</span>Delivered</div>
+    </div>
+    <div class="grid grid-2 mt-s">
+      <div class="part"><div class="small muted">From</div><b><%= d.business_name %></b></div>
+      <div class="part"><div class="small muted">To</div><b><%= d.customer_name %></b><div class="small"><%= d.address_description %> · <%= d.zone_name %></div></div>
+    </div>
+    <div class="form-actions">
+      <% if (!picked) { %>
+        <form method="post" action="/rider/deliveries/<%= d.delivery_id %>/pickup" class="inline"><button class="btn"><%- icon('box', 16) %> Mark as picked up</button></form>
+      <% } else { %>
+        <form method="post" action="/rider/deliveries/<%= d.delivery_id %>/deliver" class="inline"><button class="btn ok"><%- icon('check', 16) %> Mark as delivered</button></form>
+      <% } %>
+    </div>
+  </div>
+<% }) %>
+<%- include('../partials/bottom') %>

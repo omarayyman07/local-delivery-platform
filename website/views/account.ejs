@@ -1,0 +1,12 @@
+<%- include('partials/top') %>
+<div class="page-head"><div><h1>My account</h1><p>Signed in as <b>@<%= user.username %></b>.</p></div></div>
+<div class="card" style="max-width:560px">
+  <div class="card-head"><div><h2>Change password</h2><p>Use at least a few characters you do not use elsewhere.</p></div></div>
+  <form method="post" action="/account/password">
+    <div class="field"><label for="old_password">Current password</label><input id="old_password" name="old_password" type="password" required maxlength="30" autocomplete="current-password"></div>
+    <div class="field mt-s"><label for="new_password">New password</label><input id="new_password" name="new_password" type="password" required maxlength="30" autocomplete="new-password"></div>
+    <div class="field mt-s"><label for="new_password_repeat">Repeat the new password</label><input id="new_password_repeat" name="new_password_repeat" type="password" required maxlength="30" autocomplete="new-password"></div>
+    <div class="form-actions"><button class="btn" type="submit"><%- icon('key', 16) %> Change password</button></div>
+  </form>
+</div>
+<%- include('partials/bottom') %>

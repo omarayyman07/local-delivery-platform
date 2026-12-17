@@ -1,0 +1,58 @@
+<%- include('../partials/top') %>
+<div class="page-head"><div><h1>Addresses & cards</h1><p>Choose where we deliver, and save cards to pay faster. Only the last 4 digits of a card are ever shown.</p></div></div>
+<div class="grid grid-2">
+  <div class="card flush">
+    <div class="card-head"><div><h2>My addresses</h2><p>New carts and orders use your active address.</p></div></div>
+    <% if (!addresses.length) { %><div class="empty"><%- icon('pin', 36) %><b>No addresses yet</b>Add your first one.</div><% } %>
+    <div style="padding:14px 20px 20px">
+      <% addresses.forEach(function (a) { %>
+        <div class="part">
+          <div class="part-head"><div class="row-title"><b><%= a.description %></b><span><%= a.zone_name %></span></div>
+            <% if (a.is_active) { %><%- fmt.badge('Active') %><% } %></div>
+          <div class="btn-row mt-s">
+            <% if (!a.is_active) { %>
+              <form method="post" action="/customer/addresses/<%= a.address_id %>/activate" class="inline"><button class="btn soft sm" type="submit">Make active</button></form>
+            <% } %>
+            <a class="btn ghost sm" href="?edit=<%= a.address_id %>#address-form">Edit</a>
+            <form method="post" action="/customer/addresses/<%= a.address_id %>/delete" class="inline"
+                  data-confirm="“<%= a.description %>” will be deleted. You cannot delete an address that a cart or an order still on its way uses."
+                  data-confirm-title="Delete this address?" data-confirm-ok="Delete address">
+              <button class="btn danger ghost sm" type="submit">Delete</button></form>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <div class="stack">
+    <div class="card" id="address-form">
+      <div class="card-head"><div><h2><%= editing ? 'Edit address' : 'Add an address' %></h2><p><%= editing ? 'Change the description or the zone.' : 'A new address becomes your active address.' %></p></div>
+        <% if (editing) { %><a class="btn ghost sm" href="/customer/addresses">Add a new one instead</a><% } %></div>
+      <form method="post" action="<%= editing ? '/customer/addresses/' + editing.address_id + '/update' : '/customer/addresses' %>">
+        <div class="field"><label for="a_desc">Address</label><input id="a_desc" name="description" required maxlength="150" value="<%= old('description', editing ? editing.description : '') %>" placeholder="12 Road 9, Maadi — 3rd floor"></div>
+        <div class="field mt-s"><label for="a_zone">Zone</label>
+          <select id="a_zone" name="zone_id" required><option value="">Choose a zone…</option>
+            <% zones.forEach(function (z) { %><option value="<%= z.zone_id %>" <%= String(old('zone_id', editing ? editing.zone_id : '')) === String(z.zone_id) ? 'selected' : '' %>><%= z.zone_name %> (delivery <%= fmt.money(z.delivery_fee) %>)</option><% }) %>
+          </select></div>
+        <div class="form-actions"><button class="btn" type="submit"><%- icon(editing ? 'check' : 'plus', 16) %> <%= editing ? 'Save address' : 'Add address' %></button></div>
+      </form>
+    </div>
+
+    <div class="card" id="cards">
+      <div class="card-head"><div><h2>My cards</h2><p>Use them to pay by card at checkout.</p></div></div>
+      <% if (!cards.length) { %><p class="muted small">No saved cards yet.</p><% } %>
+      <% cards.forEach(function (c) { %>
+        <div class="part"><div class="part-head"><span><%- icon('card', 18) %> <b>•••• •••• •••• <%= c.last_four_digits %></b></span><span class="small muted"><%= c.card_holder_name %> · exp <%= fmt.date(c.expiration_date) %></span></div></div>
+      <% }) %>
+      <form method="post" action="/customer/cards" class="mt" autocomplete="off">
+        <div class="form-grid">
+          <div class="field full"><label for="c_no">Card number</label><input id="c_no" name="card_no" inputmode="numeric" required pattern="\d{16}" data-digits="16" placeholder="16 digits" autocomplete="off"></div>
+          <div class="field"><label for="c_name">Name on card</label><input id="c_name" name="card_holder_name" required maxlength="100" value="<%= old('card_holder_name', user.name) %>"></div>
+          <div class="field"><label for="c_exp">Expiry date</label><input id="c_exp" name="expiration_date" type="date" required min="<%= fmt.today() %>" value="<%= old('expiration_date') %>"></div>
+        </div>
+        <div class="form-actions"><button class="btn" type="submit"><%- icon('card', 16) %> Save card</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

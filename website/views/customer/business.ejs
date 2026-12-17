@@ -1,0 +1,66 @@
+<%- include('../partials/top') %>
+<% var back = '/customer/business/' + details.business_id; var otherZone = profile.active_zone && details.zone_name !== profile.active_zone; %>
+<div class="biz-hero mb">
+  <div class="monogram lg" aria-hidden="true"><%= fmt.initials(details.business_name) %></div>
+  <div style="flex:1;min-width:240px">
+    <div class="crumb"><a href="/customer/browse">Browse</a> / <%= details.zone_name %></div>
+    <h1 data-split style="font-size:44px"><%= details.business_name %></h1>
+    <% if (details.description) { %><p class="desc" style="font-family:var(--display);font-style:italic;font-size:18px;color:var(--ink-2);margin:6px 0 10px"><%= details.description %></p><% } %>
+    <div class="meta" style="margin-top:0">
+      <span><%- details.is_open_now ? fmt.badge('Active', 'Open now') : fmt.badge('Off', 'Closed now') %></span>
+      <span><%= fmt.hours(details.opening_hour, details.closing_hour) %></span>
+      <span><span class="stars"><%= fmt.stars(rating && rating.avg_rating) %></span> <b><%= rating && rating.ratings_count ? fmt.rating(rating.avg_rating) : 'No ratings yet' %></b><%= rating && rating.ratings_count ? ' from ' + rating.ratings_count + ' review' + (rating.ratings_count === 1 ? '' : 's') : '' %></span>
+      <span>Delivers in about <%= details.expected_delivery_time %> min</span>
+      <% if (details.link_website) { %><span><%= details.link_website %></span><% } %>
+    </div>
+  </div>
+  <form method="post" action="/customer/favorites/toggle">
+    <input type="hidden" name="item_id" value="<%= details.business_id %>"><input type="hidden" name="item_type" value="Business">
+    <input type="hidden" name="name" value="<%= details.business_name %>"><input type="hidden" name="back" value="<%= back %>">
+    <button class="btn ghost" type="submit"><span class="fav <%= isFavBusiness ? 'on' : '' %>" style="padding:0"><%- icon('heart', 16) %></span> <%= isFavBusiness ? 'Saved to favorites' : 'Save to favorites' %></button>
+  </form>
+</div>
+
+<% if (otherZone) { %>
+  <div class="notice warn mb"><%- icon('alert', 22) %><div><b>This business is in <%= details.zone_name %></b>It does not deliver to your active address in <%= profile.active_zone %>. Change your active address to order from it.</div></div>
+<% } else if (!details.is_open_now) { %>
+  <div class="notice info mb"><%- icon('clock', 22) %><div><b>Closed right now</b>You can add products to your cart, but you can check out only while it is open (<%= fmt.hours(details.opening_hour, details.closing_hour) %>).</div></div>
+<% } %>
+
+<% if (!products.length) { %>
+  <div class="card"><div class="empty"><%- icon('box', 40) %><b>No products available right now</b>Check again later.</div></div>
+<% } %>
+
+<div class="card" style="padding:8px 30px 26px">
+  <% categories.forEach(function (cat) { %>
+    <section class="menu-section">
+      <h2><%= cat %></h2>
+      <div class="menu-list">
+        <% products.filter(function (p) { return p.category === cat; }).forEach(function (p) { var fav = favProducts.has(p.product_id); %>
+          <div class="menu-item">
+            <div class="menu-line">
+              <span class="name"><%= p.product_name %></span>
+              <span class="leader" aria-hidden="true"></span>
+              <span class="price"><%= fmt.money(p.final_price) %></span>
+            </div>
+            <% if (p.description) { %><p class="desc"><%= p.description %></p><% } %>
+            <% if (Number(p.discount_amount) > 0) { %><p class="from">Was <s><%= fmt.money(p.price) %></s>, now <%= fmt.money(p.discount_amount) %> off</p><% } %>
+            <form method="post" action="/customer/cart/add" class="menu-actions">
+              <input type="hidden" name="product_id" value="<%= p.product_id %>"><input type="hidden" name="name" value="<%= p.product_name %>"><input type="hidden" name="back" value="<%= back %>">
+              <input name="quantity" type="number" min="1" max="10" step="1" value="1" required aria-label="Quantity of <%= p.product_name %>">
+              <input class="note" name="notes" maxlength="255" placeholder="Note (optional)" aria-label="Note for <%= p.product_name %>">
+              <button class="btn sm" type="submit" <%= otherZone ? 'disabled' : '' %>>Add to cart</button>
+              <% if (inCart[p.product_id]) { %><span class="in-cart">✓ <%= inCart[p.product_id] %> in your cart</span><% } %>
+            </form>
+            <form method="post" action="/customer/favorites/toggle" class="inline">
+              <input type="hidden" name="item_id" value="<%= p.product_id %>"><input type="hidden" name="item_type" value="Product">
+              <input type="hidden" name="name" value="<%= p.product_name %>"><input type="hidden" name="back" value="<%= back %>">
+              <button class="fav <%= fav ? 'on' : '' %> small" type="submit" style="display:inline-flex;gap:6px;align-items:center;font:inherit;font-size:13px;margin-top:6px" aria-label="<%= fav ? 'Remove ' + p.product_name + ' from favorites' : 'Save ' + p.product_name + ' to favorites' %>"><%- icon('heart', 17) %><span style="color:var(--ink-2)"><%= fav ? 'Saved' : 'Save' %></span></button>
+            </form>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+  <% }) %>
+</div>
+<%- include('../partials/bottom') %>

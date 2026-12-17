@@ -1,0 +1,64 @@
+<% locals.gradient = true; %>
+<%- include('../partials/top') %>
+<% if (!biz) { %>
+  <section class="dusk" data-gradient="band">
+    <h1 data-split>Welcome, <%= user.name.split(' ')[0] %>. Let's open your shop.</h1>
+    <p data-after-split>Register your restaurant or pharmacy. An admin of its zone reviews it, then customers can order from you.</p>
+  </section>
+  <div class="card" style="max-width:860px">
+    <div class="card-head"><div><h2>Register my business</h2><p>You can have one business. Fields marked <span class="opt">(optional)</span> can be left empty.</p></div></div>
+    <%- include('register-form', { biz: null }) %>
+  </div>
+<% } else { %>
+  <section class="dusk" data-gradient="band">
+    <h1 data-split><%= biz.business_name %></h1>
+    <p data-after-split><%= (biz.cuisine_type || biz.pharmacy_type) ? (biz.cuisine_type || biz.pharmacy_type) + ' ' + biz.business_type.toLowerCase() : biz.business_type %> in <%= biz.zone_name %>.</p>
+    <% if (biz.status !== 'Rejected') { %><div class="btn-row" data-after-split><a class="btn" href="/partner/products"><%- icon('box', 16) %> My products (<%= products.length %>)</a><a class="btn ghost" href="/partner/performance"><%- icon('chart', 16) %> Performance</a></div><% } %>
+  </section>
+
+  <% if (biz.status === 'Pending') { %>
+    <div class="notice warn mb"><%- icon('clock', 22) %><div><b>Waiting for approval</b>An admin of <%= biz.zone_name %> will review your business soon. You can already add your products.</div></div>
+  <% } else if (biz.status === 'Active') { %>
+    <div class="notice good mb"><%- icon('check', 22) %><div><b>Active</b>Customers in <%= biz.zone_name %> can find you and order your available products.</div></div>
+  <% } else if (biz.status === 'Suspended') { %>
+    <div class="notice bad mb"><%- icon('alert', 22) %><div><b>Suspended</b>Reason: <%= biz.suspension_reason || 'not given' %>. Customers cannot order from you until a Super Admin reinstates the business. After that, re-enable your products.</div></div>
+  <% } else { %>
+    <div class="notice bad mb"><%- icon('alert', 22) %><div><b>Rejected</b>Your registration was not approved. Correct the details below and send it again.</div></div>
+  <% } %>
+
+  <% if (biz.status === 'Rejected') { %>
+    <div class="card" style="max-width:860px">
+      <div class="card-head"><div><h2>Register again</h2><p>Your previous details are filled in. Change what was wrong.</p></div></div>
+      <%- include('register-form', { biz: biz }) %>
+    </div>
+  <% } else { %>
+  <div class="grid grid-2">
+    <div class="card">
+      <div class="card-head"><h2>Business details</h2><%- fmt.badge(biz.status) %></div>
+      <dl class="kv">
+        <dt>Status</dt><dd><%= biz.status %></dd>
+        <dt>Zone</dt><dd><%= biz.zone_name %></dd>
+        <dt>Opening hours</dt><dd><%= fmt.hours(biz.opening_hour, biz.closing_hour) %></dd>
+        <dt>Delivery time</dt><dd>about <%= biz.expected_delivery_time %> minutes</dd>
+        <dt>Website</dt><dd><%= biz.link_website || '—' %></dd>
+        <% if (biz.business_type === 'Restaurant') { %><dt>Cuisine</dt><dd><%= biz.cuisine_type %> · <%= biz.food_category %></dd><% } else { %><dt>Pharmacy type</dt><dd><%= biz.pharmacy_type %></dd><% } %>
+        <dt>Phones</dt><dd><%= phones.length ? phones.map(function (p) { return p.phone; }).join(', ') : '—' %></dd>
+        <% if (biz.description) { %><dt>Description</dt><dd style="font-weight:400"><%= biz.description %></dd><% } %>
+      </dl>
+    </div>
+    <div class="card">
+      <div class="card-head"><div><h2>Update my hours and website</h2><p>Leave a field empty to keep it as it is.</p></div></div>
+      <form method="post" action="/partner/business/info">
+        <div class="form-grid">
+          <div class="field"><label for="u_open">Opens at</label><input id="u_open" name="opening_hour" type="time" value="<%= old('opening_hour', fmt.time(biz.opening_hour)) %>"></div>
+          <div class="field"><label for="u_close">Closes at</label><input id="u_close" name="closing_hour" type="time" value="<%= old('closing_hour', fmt.time(biz.closing_hour)) %>"></div>
+          <div class="field full"><label for="u_web">Website</label><input id="u_web" name="link_website" maxlength="255" value="<%= old('link_website', biz.link_website || '') %>" placeholder="www.example.com"></div>
+          <div class="field full"><label for="u_phone">Add a phone number <span class="opt">(optional)</span></label><input id="u_phone" name="phone" inputmode="numeric" pattern="\d{11}" data-digits="11" value="<%= old('phone') %>" placeholder="11 digits"><span class="help">It is added to your existing numbers.</span></div>
+        </div>
+        <div class="form-actions"><button class="btn" type="submit">Save changes</button></div>
+      </form>
+    </div>
+  </div>
+  <% } %>
+<% } %>
+<%- include('../partials/bottom') %>

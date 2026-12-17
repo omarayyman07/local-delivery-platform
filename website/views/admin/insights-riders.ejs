@@ -1,0 +1,49 @@
+<%- include('../partials/top') %>
+<% var maxTop = Math.max.apply(null, top.map(function (r) { return r.completed_delivery_count; }).concat([0])); %>
+<div class="page-head"><div><div class="crumb">Insights</div><h1>Who are the best riders, and who is falling behind?</h1><p>The top 5 riders by completed deliveries in the period, and every rider's all-time performance.</p></div></div>
+<div class="card mb"><%- include('../partials/range', { range: range }) %></div>
+<div class="grid grid-2">
+  <div class="card">
+    <div class="card-head"><div><h2>Top riders</h2><p><%= fmt.date(new Date(range.from)) %> – <%= fmt.date(new Date(range.to)) %></p></div></div>
+    <% if (!top.length) { %>
+      <div class="empty"><%- icon('bike', 40) %><b>No completed deliveries in this period</b>Try a wider date range.</div>
+    <% } else { %>
+      <div class="bars">
+        <% top.forEach(function (r) { %>
+          <div class="bar-row" style="grid-template-columns:34px 140px 1fr 60px">
+            <span class="badge <%= r.rider_rank === 1 ? 'b-warn' : 'b-off' %> plain">#<%= r.rider_rank %></span>
+            <span class="name"><b><%= r.rider_name %></b></span>
+            <div class="bar"><span style="width:<%= fmt.pct(r.completed_delivery_count, maxTop) %>%"></span></div>
+            <span class="val"><%= r.completed_delivery_count %></span>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+  <div class="card">
+    <div class="card-head"><div><h2>Falling behind</h2><p>No completed deliveries yet, or an average rating under 3.5★.</p></div></div>
+    <% if (!behind.length) { %><div class="notice good"><%- icon('check', 20) %><div>Every rider is doing well.</div></div><% } %>
+    <% behind.forEach(function (r) { %>
+      <div class="part">
+        <div class="part-head"><b><%= r.rider_name %></b><span class="small muted"><%= r.zone_name %></span></div>
+        <div class="meta"><span><b><%= r.completed_deliveries %></b> completed</span><span>Rating <b><%= fmt.rating(r.avg_rating) %></b> <span class="stars"><%= fmt.stars(r.avg_rating) %></span></span>
+          <span class="badge b-warn plain"><%= r.completed_deliveries === 0 ? 'no deliveries yet' : 'low rating' %></span></div>
+      </div>
+    <% }) %>
+  </div>
+</div>
+<div class="card flush mt">
+  <div class="card-head"><h2>All riders</h2></div>
+  <div class="table-wrap mt-s">
+    <table class="table">
+      <thead><tr><th>Rider</th><th>Zone</th><th class="num">Completed deliveries</th><th>Average rating</th></tr></thead>
+      <tbody>
+        <% all.forEach(function (r) { %>
+          <tr><td><b><%= r.rider_name %></b></td><td><%= r.zone_name %></td><td class="num"><%= r.completed_deliveries %></td>
+            <td><span class="stars"><%= fmt.stars(r.avg_rating) %></span> <span class="small muted"><%= fmt.rating(r.avg_rating) %></span></td></tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+<%- include('../partials/bottom') %>

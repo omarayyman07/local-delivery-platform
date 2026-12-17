@@ -1,0 +1,81 @@
+<% locals.gradient = true; %>
+<%- include('partials/top') %>
+<section class="hero" data-gradient="hero">
+  <div class="hero-inner">
+    <div>
+      <h1 data-split>Dinner, medicine and errands from your own neighbourhood.</h1>
+      <p class="lede" data-after-split>Order from the restaurants and pharmacies of your zone in Cairo. A rider from your area brings it to your door, and you can follow every step.</p>
+      <div class="btn-row" data-after-split>
+        <a class="btn light" href="/register/customer" data-magnetic>Create a customer account</a>
+        <a class="btn glass" href="/login/customer">Log in</a>
+      </div>
+    </div>
+    <aside class="hero-note" data-after-split>
+      <b>Four zones, one city</b>
+      Maadi, Zamalek, New Cairo and Heliopolis. Each business delivers inside its own zone, so food arrives hot.
+    </aside>
+  </div>
+</section>
+<div class="marquee" aria-hidden="true"><div class="marquee-track" data-marquee><span>Maadi</span><span>Koshary</span><span>Zamalek</span><span>Pharmacies</span><span>New Cairo</span><span>Pizza</span><span>Heliopolis</span><span>Sushi</span><span>Grill</span><span>Desserts</span><span>Vitamins</span><span>Sandwiches</span></div></div>
+
+<section class="section">
+  <div class="section-head">
+    <h2>How an order reaches you</h2>
+    <p>Every order moves through the same four stops. Scroll to follow a rider from the shop to your door; your orders page shows the same journey live.</p>
+  </div>
+  <div class="route" data-route>
+    <svg viewBox="0 0 1000 150" role="img" aria-label="An order goes from placed, to assigned to a rider, to picked up, to delivered">
+      <defs>
+        <linearGradient id="routeInk" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0" stop-color="#14213D"/><stop offset=".55" stop-color="#B0244F"/><stop offset="1" stop-color="#E9A23B"/>
+        </linearGradient>
+      </defs>
+      <path class="route-base" d="M40 110 C 180 110, 220 40, 360 40 S 520 120, 660 110 S 860 30, 960 40"/>
+      <path class="route-path" d="M40 110 C 180 110, 220 40, 360 40 S 520 120, 660 110 S 860 30, 960 40"/>
+      <g class="route-rider"><circle class="halo" r="16"/><circle r="7"/></g>
+    </svg>
+    <div class="route-stops">
+      <div class="route-stop"><span class="n">1</span><b>Placed</b><p>You check out. Each business in your cart gets its own part of the order.</p></div>
+      <div class="route-stop"><span class="n">2</span><b>Assigned</b><p>The least busy rider of your zone takes each part.</p></div>
+      <div class="route-stop"><span class="n">3</span><b>Picked up</b><p>The rider collects it. From here you can no longer cancel.</p></div>
+      <div class="route-stop"><span class="n">4</span><b>Delivered</b><p>It reaches your door. Review the business and rate the rider.</p></div>
+    </div>
+  </div>
+</section>
+
+<%
+  var roles = [
+    { key: 'customer', say: 'order food', who: 'Customer', icon: 'cart', text: 'Browse the restaurants and pharmacies of your zone, fill one cart from several of them, pay by cash, card or wallet, and follow every part of your order.', register: true },
+    { key: 'partner', say: 'run my shop', who: 'Partner', icon: 'store', text: 'Put your restaurant or pharmacy on the map, keep your products and discounts up to date, and see what sells and what customers think.', register: true },
+    { key: 'rider', say: 'deliver orders', who: 'Rider', icon: 'bike', text: 'Go available in your zone, pick up and deliver in the order they come, and follow your earnings and ratings.', register: true },
+    { key: 'admin', say: 'keep the platform fair', who: 'Admin', icon: 'shield', text: 'Approve businesses, issue vouchers, protect customers and watch how each zone is doing. Admin accounts are created by a Super Admin.', register: false }
+  ];
+%>
+<section class="section access" id="sign-in">
+  <div class="access-grid" data-roles>
+    <div class="access-pick">
+      <h2>I'm here to</h2>
+      <div class="role-list" role="tablist" aria-label="How you use Local Delivery">
+        <% roles.forEach(function (r, i) { %>
+          <button class="role-say" type="button" role="tab" id="tab-<%= r.key %>" aria-controls="panel-<%= r.key %>" aria-selected="<%= i === 0 %>" data-role="<%= r.key %>">
+            <span class="say"><%= r.say %></span><span class="who"><%= r.who %></span>
+          </button>
+        <% }) %>
+      </div>
+    </div>
+    <div class="role-panels">
+      <% roles.forEach(function (r, i) { %>
+        <form class="role-panel <%= i === 0 ? 'is-current' : '' %>" id="panel-<%= r.key %>" role="tabpanel" aria-labelledby="tab-<%= r.key %>" method="post" action="/login/<%= r.key %>">
+          <div class="role-head"><span class="role-ic"><%- icon(r.icon, 22) %></span><div><h3><%= r.who %></h3><p><%= r.text %></p></div></div>
+          <div class="field"><label for="<%= r.key %>-user">Username</label><input id="<%= r.key %>-user" name="username" autocomplete="username" required maxlength="30"></div>
+          <div class="field mt-s"><label for="<%= r.key %>-pass">Password</label>
+            <div class="pw"><input id="<%= r.key %>-pass" name="password" type="password" autocomplete="current-password" required maxlength="30"><button class="pw-toggle" type="button" data-pw aria-controls="<%= r.key %>-pass">Show</button></div></div>
+          <button class="btn block lg mt" type="submit">Log in as <%= r.key === 'admin' ? 'an admin' : 'a ' + r.key %></button>
+          <p class="role-foot"><% if (r.register) { %>New here? <a href="/register/<%= r.key %>">Create a <%= r.key %> account</a><% } else { %>Need access? Ask a Super Admin to create your account.<% } %></p>
+        </form>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<footer class="site-foot"><span>Local Delivery, Team 59</span><span>Databases I, Winter 2026</span></footer>
+<%- include('partials/bottom') %>
